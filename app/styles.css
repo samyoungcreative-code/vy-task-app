@@ -66,17 +66,9 @@ button, input, select { font: inherit; color: inherit; }
 
 /* ---------- Masthead ---------- */
 
-.masthead {
-  background: var(--paper);
-  border-bottom: var(--line) solid var(--rule);
-}
-.masthead-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
-  min-height: var(--ctl);
-}
+/* Not a bar: the wordmark sits at the top of the content column on the
+   page background. The demo strip is the only full-width bar. */
+.masthead-inner { padding-top: var(--s-8); }
 
 /* "kept." The full stop closes the word, like a promise kept:
    same weight, same colour, no icon. */
@@ -87,7 +79,6 @@ button, input, select { font: inherit; color: inherit; }
   line-height: var(--lh-tight);
   color: var(--ink);
 }
-.masthead-note { color: var(--mute); font-size: var(--fs-sm); }
 
 /* ---------- Today head ---------- */
 
