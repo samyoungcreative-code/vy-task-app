@@ -13,10 +13,7 @@
   background: var(--ink-2);
   box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
 }
-.hero-loom iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-/* Holding image until the Loom is in: fills the same 16:9 slot, cropped from the top. */
-.hero-loom img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
-@media (min-width: 901px) {
+.hero-loom iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }@media (min-width: 901px) {
   .hero-panel--media .hero-loom { grid-column: 2; grid-row: 1; }
 }
 
@@ -129,6 +126,10 @@
   outline-offset: calc(var(--line) * -1);
   background: var(--kept-paper-2);
 }
+/* The app below the hero: a 2x capture, capped at its real on-screen size (912px). */
+.shot.is-hero img { max-width: 912px; }
+.shot figcaption { margin-top: 12px; max-width: 64ch; font-size: var(--t-caption); line-height: var(--lh-caption); color: var(--mute); }
+.shot.is-hero + .facts-v2 { margin-top: var(--gapv2); }
 
 /* How tasks arrive: a real table, laid out as three columns joined by arrows. */
 .flow-table { width: 100%; border-collapse: separate; border-spacing: 0 var(--gapv2); margin-top: calc(var(--gapv2) * -1); text-align: left; }
