@@ -30,16 +30,16 @@
   <header class="masthead">
     <div class="column masthead-inner">
       <p class="wordmark">kept.</p>
+      <button class="add-toggle" type="button" id="add-toggle" aria-expanded="false" aria-controls="add-panel">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        Add task
+      </button>
     </div>
   </header>
 
   <main id="main" class="column" tabindex="-1">
     <div class="today-head">
       <h1 class="today-title"><span class="visually-hidden">Today, </span><span id="today-date"></span></h1>
-      <button class="add-toggle" type="button" id="add-toggle" aria-expanded="false" aria-controls="add-panel">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-        Add task
-      </button>
     </div>
 
     <!-- Opens in place of "Add task", at the top of the list, as a row being created. -->

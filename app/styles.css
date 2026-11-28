@@ -68,8 +68,17 @@ button, input, select { font: inherit; color: inherit; }
 
 /* Not a bar: the wordmark sits at the top of the content column on the
    page background. The demo strip is the only full-width bar.
-   It shares the 16px text edge with the date, headings and card text. */
-.masthead-inner { padding: var(--s-8) var(--s-4) 0; }
+   It shares the 16px text edge with the date, headings and card text.
+   One row: brand on the left, the "Add task" action on the right. The row
+   keeps its height while the button is hidden behind the open panel. */
+.masthead-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-height: calc(var(--s-8) + var(--ctl-sm));
+  padding: var(--s-8) var(--s-4) 0;
+}
 
 /* "kept." The full stop closes the word, like a promise kept:
    same weight, same colour, no icon. */
@@ -84,27 +93,21 @@ button, input, select { font: inherit; color: inherit; }
 /* ---------- Today head ---------- */
 
 /* Bottom room so the toast never covers the last row. */
-/* The wordmark and the date row read as one unit, so only a small gap. */
-main { padding-block: var(--s-3) calc(var(--ctl) + var(--s-10) + var(--s-6)); }
+main { padding-block: var(--s-6) calc(var(--ctl) + var(--s-10) + var(--s-6)); }
 main:focus { outline: none; } /* skip-link target only */
 
+/* The date is the list's title, on its own line under the brand row. */
 .today-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
-  min-height: var(--ctl-sm);
   margin-bottom: var(--s-10); /* more than the gap between groups, so the masthead stands apart */
   padding-inline: var(--s-4);
 }
 .today-title {
   font-size: var(--fs-xl);
-  font-weight: var(--w-semibold);
+  font-weight: var(--w-medium);
   letter-spacing: var(--tr-head);
   line-height: var(--lh-tight);
-  min-width: 0;
 }
-/* Narrow screens: a step down so the date fits on two lines beside "Add task".
+/* Narrow screens: a step down so the date stays compact.
    Media queries cannot read custom properties, so the breakpoint is written here. */
 @media (width < 480px) {
   .today-title { font-size: var(--fs-lg); }
