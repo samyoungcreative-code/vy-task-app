@@ -7,8 +7,10 @@ Session times for the 4 hour budget. Setup (repo, hosting, domain, Loom) was pre
 | Session | Date | Start | End | Minutes | Work |
 | --- | --- | --- | --- | --- | --- |
 | 0 | 26 Nov | Evening | Evening | about 30 | First read and synthesis draft |
-| 1 | 28 Nov | 10:30am| | | Thinking, build, wrapper page, Loom |
-| Total | | | | | |
+| 1 | 28 Nov | 10:30 | 14:00 | 3h30 | Thinking, build, wrapper page, Loom |
+| Total | | | | 4 hours across 2 sessions | |
+
+After time: about 25 minutes after 14:00 to embed the Loom, hide the embed's chrome and complete this log. No changes to the app.
 
 ## Prompts
 
