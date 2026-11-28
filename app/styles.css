@@ -81,31 +81,29 @@ button, input, select { font: inherit; color: inherit; }
   min-height: var(--ctl);
 }
 
+/* "kept." The full stop closes the word, like a promise kept:
+   same weight, same colour, no icon. */
 .wordmark {
-  display: inline-flex;
-  align-items: flex-start;
-  gap: var(--s-1);
   font-size: var(--fs-md);
   font-weight: var(--w-semibold);
-  letter-spacing: var(--tr-head);
+  letter-spacing: var(--tr-wordmark);
   line-height: var(--lh-tight);
-}
-.wordmark-check {
-  width: var(--icon-sm);
-  height: var(--icon-sm);
-  fill: none;
-  stroke: currentColor;
-  stroke-width: var(--ctl-stroke);
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  color: var(--ink);
 }
 .masthead-note { color: var(--mute); font-size: var(--fs-sm); }
 
 /* ---------- Today head ---------- */
 
 main { padding-block: var(--s-8) var(--s-10); }
+main:focus { outline: none; } /* skip-link target only */
 
-.today-head { margin-bottom: var(--s-5); }
+.today-head { margin-bottom: var(--s-6); }
+.today-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
 .today-title {
   font-size: var(--fs-lg);
   font-weight: var(--w-semibold);
@@ -130,7 +128,9 @@ main { padding-block: var(--s-8) var(--s-10); }
   color: var(--ink);
   text-decoration: none;
 }
-.stat:hover { border-color: var(--edge); }
+a.stat:hover { border-color: var(--edge); }
+/* At 0 there is nothing to jump to: same block, plain text, no hover. */
+.stat--zero { margin: 0; }
 .stat-num {
   font-family: var(--mono);
   font-size: var(--fs-stat);
@@ -149,14 +149,44 @@ main { padding-block: var(--s-8) var(--s-10); }
 .stat--hot .stat-label { color: var(--overdue); }
 .stat--hot .stat-label { font-weight: var(--w-medium); }
 
-/* ---------- Add form ---------- */
+/* ---------- Add task (secondary) ---------- */
+
+.add-toggle,
+.add-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-1);
+  height: var(--ctl-sm);
+  border: var(--line) solid var(--edge);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: var(--w-medium);
+  cursor: pointer;
+}
+.add-toggle { padding-inline: var(--s-3); }
+.add-close { width: var(--ctl-sm); flex: none; }
+.add-toggle:hover,
+.add-close:hover,
+.add-toggle[aria-expanded="true"] { border-color: var(--ink); }
+
+/* A panel under the date row, not a modal. */
+.add-panel {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.add-panel[hidden] { display: none; }
 
 .add {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: var(--s-2);
   padding: var(--s-2);
-  margin-bottom: var(--s-8);
   background: var(--paper);
   border: var(--line) solid var(--edge);
   border-radius: var(--r-sm);
@@ -231,6 +261,7 @@ main { padding-block: var(--s-8) var(--s-10); }
   color: var(--ink-2);
   white-space: nowrap;
 }
+/* Only Done today shows a count (it is collapsed); the strip holds the rest. */
 .group-count {
   font-family: var(--mono);
   font-size: var(--fs-xs);
@@ -246,27 +277,25 @@ main { padding-block: var(--s-8) var(--s-10); }
 }
 
 .group--overdue .group-title { color: var(--overdue); }
-.group--overdue .group-count { color: var(--overdue); }
 
 .rows,
-.group-empty {
+.all-clear {
   background: var(--paper);
   border: var(--line) solid var(--rule);
   border-radius: var(--r-sm);
 }
-.group-empty {
-  padding: var(--s-3) var(--s-4);
-  color: var(--mute);
-  font-size: var(--fs-sm);
+.all-clear {
+  padding: var(--s-4);
+  color: var(--quiet);
 }
 
 /* ---------- Rows ---------- */
 
-/* Line 1: check, next action, time (fixed mono column).
-   Line 2: role, priority, promise, source. */
+/* Line 1: check, priority (fixed column), next action, time (fixed column).
+   Line 2: role, promise, source. */
 .row {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) var(--time-col);
+  grid-template-columns: auto var(--prio-col) minmax(0, 1fr) var(--time-col);
   align-items: baseline;
   column-gap: var(--s-3);
   row-gap: var(--s-1);
@@ -289,16 +318,22 @@ main { padding-block: var(--s-8) var(--s-10); }
   cursor: pointer;
 }
 
-.row-title {
+.row-prio {
   grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+}
+
+.row-title {
+  grid-column: 3;
   grid-row: 1;
   font-weight: var(--w-medium);
   cursor: pointer;
 }
-.row--untimed .row-title { grid-column: 2 / -1; }
+.row--untimed .row-title { grid-column: 3 / -1; }
 
 .row-time {
-  grid-column: 3;
+  grid-column: 4;
   grid-row: 1;
   justify-self: end;
   text-align: right;
@@ -311,7 +346,7 @@ main { padding-block: var(--s-8) var(--s-10); }
 /* Separators sit in the flex gap. The one before a line's first item
    falls outside the box and is clipped, so no line ends or starts with a dot. */
 .row-meta {
-  grid-column: 2 / -1;
+  grid-column: 3 / -1;
   grid-row: 2;
   display: flex;
   flex-wrap: wrap;
@@ -365,13 +400,9 @@ main { padding-block: var(--s-8) var(--s-10); }
 
 /* ---------- Done today ---------- */
 
+/* The summary is a .group-head, so type, weight and spacing match every
+   other heading; only the chevron and the cursor differ. */
 .done-summary {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  padding: var(--s-1);
-  margin-bottom: var(--s-2);
-  font-weight: var(--w-semibold);
   cursor: pointer;
   list-style: none;
   border-radius: var(--r-sm);
@@ -394,7 +425,25 @@ main { padding-block: var(--s-8) var(--s-10); }
   font-size: var(--fs-sm);
   color: var(--mute);
 }
-.footer-actions { display: flex; gap: var(--s-4); }
+
+/* Demo controls: labelled and boxed apart from the product. */
+.demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-1) var(--s-4);
+  border: var(--line) dashed var(--edge);
+  border-radius: var(--r-sm);
+}
+.demo-label {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tr-label);
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+.demo-actions { display: flex; gap: var(--s-4); }
 
 .link-button {
   padding: var(--s-1) 0;
@@ -444,9 +493,16 @@ main { padding-block: var(--s-8) var(--s-10); }
 }
 .toast-undo:hover { border-color: var(--on-dark); }
 .toast-undo:focus-visible { outline-color: var(--on-dark); }
+.toast-undo[hidden] { display: none; }
+/* A toast without Undo (Simulate call ended) keeps even padding. */
+.toast:has(.toast-undo[hidden]) { padding: var(--s-3) var(--s-4); }
 
 @media (prefers-reduced-motion: no-preference) {
   .toast { transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
+  .add-panel:not([hidden]) { animation: panel-in var(--dur) var(--ease-out); }
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--panel-shift))); }
 }
 @media (prefers-reduced-motion: reduce) {
   .done-chevron { transition: none; }

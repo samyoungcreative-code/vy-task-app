@@ -14,60 +14,72 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#add-input">Skip to add a task</a>
+  <a class="skip-link" href="#main">Skip to today's list</a>
 
   <header class="masthead">
     <div class="column masthead-inner">
-      <p class="wordmark">
-        <span>kept</span>
-        <svg class="wordmark-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>
-      </p>
+      <p class="wordmark">kept.</p>
       <p class="masthead-note">Promises to candidates, in the order they break</p>
     </div>
   </header>
 
-  <main id="main" class="column">
+  <main id="main" class="column" tabindex="-1">
     <div class="today-head">
-      <h1 class="today-title"><span class="visually-hidden">Today, </span><span id="today-date"></span></h1>
+      <div class="today-row">
+        <h1 class="today-title"><span class="visually-hidden">Today, </span><span id="today-date"></span></h1>
+        <button class="add-toggle" type="button" id="add-toggle" aria-expanded="false" aria-controls="add-panel">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+          Add task
+        </button>
+      </div>
+
+      <div class="add-panel" id="add-panel" hidden>
+        <form class="add" id="add-form" autocomplete="off" aria-label="Add a task">
+          <label class="visually-hidden" for="add-input">New task</label>
+          <input class="add-input" id="add-input" name="title" type="text"
+                 placeholder="Add a task, for example: Reply to Maya about the offer"
+                 aria-describedby="add-hint" maxlength="140">
+          <div class="add-field">
+            <label class="add-label" for="add-role">Role</label>
+            <select class="add-select" id="add-role" name="role">
+              <option value="">No role</option>
+            </select>
+          </div>
+          <div class="add-field">
+            <label class="add-label" for="add-when">When</label>
+            <select class="add-select" id="add-when" name="when">
+              <option value="today" selected>Today</option>
+              <option value="eod">End of day</option>
+              <option value="tomorrow">Tomorrow</option>
+            </select>
+          </div>
+          <button class="add-button" type="submit">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+            Add
+          </button>
+          <p class="visually-hidden" id="add-hint">Press Enter to add. The panel stays open for the next task. Press Escape to close.</p>
+        </form>
+        <button class="add-close" type="button" id="add-close" aria-label="Close add task">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
       <nav class="stats" id="stats" aria-label="Jump to a group"></nav>
     </div>
-
-    <form class="add" id="add-form" autocomplete="off" aria-label="Add a task">
-      <label class="visually-hidden" for="add-input">New task</label>
-      <input class="add-input" id="add-input" name="title" type="text"
-             placeholder="Add a task, for example: Reply to Maya about the offer"
-             aria-describedby="add-hint" maxlength="140">
-      <div class="add-field">
-        <label class="add-label" for="add-role">Role</label>
-        <select class="add-select" id="add-role" name="role">
-          <option value="">No role</option>
-        </select>
-      </div>
-      <div class="add-field">
-        <label class="add-label" for="add-when">When</label>
-        <select class="add-select" id="add-when" name="when">
-          <option value="today" selected>Today</option>
-          <option value="eod">End of day</option>
-          <option value="tomorrow">Tomorrow</option>
-        </select>
-      </div>
-      <button class="add-button" type="submit">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-        Add
-      </button>
-      <p class="visually-hidden" id="add-hint">Press Enter to add.</p>
-    </form>
 
     <div id="groups"></div>
   </main>
 
   <footer class="footer">
     <div class="column footer-inner">
-      <p class="footer-note">Demo data is invented. Everything is saved in this browser only.<span id="storage-note"></span></p>
-      <div class="footer-actions">
-        <button class="link-button" type="button" id="simulate">Simulate call ended</button>
-        <button class="link-button" type="button" id="reset">Reset demo data</button>
-      </div>
+      <section class="demo" aria-labelledby="demo-label">
+        <p class="demo-label" id="demo-label">Demo</p>
+        <div class="demo-actions">
+          <button class="link-button" type="button" id="simulate">Simulate call ended</button>
+          <button class="link-button" type="button" id="reset">Reset demo data</button>
+        </div>
+      </section>
+      <p class="footer-note">Demo data is invented. Everything is saved in this browser only.</p>
     </div>
   </footer>
 

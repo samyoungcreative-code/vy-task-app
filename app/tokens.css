@@ -64,6 +64,7 @@
   --lh-tight: 1.2;
   --lh-ui:    1.4;  /* portfolio --lh-body-ui */
   --tr-head:  -0.01em;
+  --tr-wordmark: -0.03em; /* app: the "kept." wordmark, a touch tighter */
   --tr-label: 0.08em; /* portfolio --tr-label */
 
   --w-regular:  400;
@@ -91,6 +92,7 @@
   --gutter:  24px;
   --line:    1px;
   --time-col: 96px; /* fixed mono time column, lines up down the list */
+  --prio-col: 28px; /* fixed priority column after the checkbox */
   --meta-gap: 16px; /* gap between meta items; the separator sits in it */
   --jump-margin: 24px; /* space above a group heading after a stat jump */
 
@@ -113,6 +115,7 @@
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --dur:      180ms;
   --toast-shift: 8px;
+  --panel-shift: 4px; /* add panel slides down this far as it opens */
 
   /* Elevation (app) */
   --shadow-toast: 0 6px 24px rgb(14 14 14 / 0.18);

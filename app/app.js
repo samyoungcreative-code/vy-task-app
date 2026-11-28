@@ -234,14 +234,16 @@
     if (done) classes.push('row--done');
     if (newRows.has(task.id)) classes.push('row--new');
 
-    // Line 2, in order: role, priority, promise, source (quietest).
+    // Line 1 starts with priority in its own column, so priority (left) and
+    // time (right) scan as two aligned columns. Tasks without a role leave it blank.
+    const prioHTML = role
+      ? `<span class="row-prio badge${role.priority === 0 ? ' badge--p0' : ''}" id="prio-${id}"><span class="visually-hidden">Priority </span>P${role.priority}</span>`
+      : '<span class="row-prio" aria-hidden="true"></span>';
+
+    // Line 2, in order: role, promise, source (quietest).
     // Separators are drawn in CSS; the hidden commas give screen readers pauses.
     const meta = [];
-    if (role) {
-      meta.push(`<span class="meta-role">${esc(role.name)}</span>`);
-      const p0 = role.priority === 0 ? ' badge--p0' : '';
-      meta.push(`<span class="badge${p0}"><span class="visually-hidden">Priority </span>P${role.priority}</span>`);
-    }
+    if (role) meta.push(`<span class="meta-role">${esc(role.name)}</span>`);
     if (task.promise) meta.push(`<span class="meta-promise">${esc(task.promise)}</span>`);
     meta.push(`<span class="meta-source">${esc(SOURCES[task.source] || '')}</span>`);
     const metaHTML = meta
@@ -254,60 +256,72 @@
     } else if (time) {
       timeHTML = `<p class="row-time" id="time-${id}"><span aria-hidden="true">${time.short}</span><span class="visually-hidden">${time.long}</span></p>`;
     }
-    const describedBy = untimed ? `deadline-eod meta-${id}` : `time-${id} meta-${id}`;
+    const describedBy = [
+      untimed ? 'deadline-eod' : `time-${id}`,
+      role ? `prio-${id}` : '',
+      `meta-${id}`,
+    ].filter(Boolean).join(' ');
 
     return `
       <li class="${classes.join(' ')}" data-id="${id}">
         <input class="row-check" type="checkbox" id="cb-${id}" data-key="cb-${id}" data-id="${id}"
                aria-describedby="${describedBy}"${done ? ' checked' : ''}>
+        ${prioHTML}
         <label class="row-title" for="cb-${id}">${esc(task.title)}</label>
         ${timeHTML}
         <p class="row-meta" id="meta-${id}">${metaHTML}</p>
       </li>`;
   }
 
-  function groupHTML({ key, title, iconName, note, aside, tasks, empty, now }) {
-    const rows = tasks.length
-      ? `<ul class="rows" role="list">${tasks.map((t) => rowHTML(t, now, key)).join('')}</ul>`
-      : `<p class="group-empty">${empty}</p>`;
+  /* Counts live in the stat strip, so group headings carry only their title and
+     shared context. An empty group is not rendered at all. */
+  function groupHTML({ key, title, iconName, note, aside, tasks, now }) {
+    if (!tasks.length) return '';
     return `
       <section class="group group--${key}" aria-labelledby="h-${key}">
         <div class="group-head">
           <h2 class="group-title" id="h-${key}" tabindex="-1">
             ${icon(iconName)}
             <span>${title}</span>
-            <span class="group-count"><span class="visually-hidden">, </span>${tasks.length}<span class="visually-hidden"> ${plural(tasks.length, 'task', 'tasks')}</span></span>
           </h2>
           ${aside ? `<p class="group-aside" id="deadline-${key}">${aside}</p>` : ''}
           ${note ? `<p class="group-note">${note}</p>` : ''}
         </div>
-        ${rows}
+        <ul class="rows" role="list">${tasks.map((t) => rowHTML(t, now, key)).join('')}</ul>
       </section>`;
   }
 
+  /* Done today shares the heading style. It keeps a count because it is collapsed,
+     and its chevron sits where the other groups have an icon. */
   function doneHTML(tasks, now) {
     if (!tasks.length) return '';
     return `
       <section class="group group--done" aria-label="Done today">
         <details class="done" id="done-details"${doneOpen ? ' open' : ''}>
-          <summary class="done-summary" data-key="done-summary">
-            ${icon('chevron', 'icon done-chevron')}
-            <span>Done today (${tasks.length})</span>
+          <summary class="group-head done-summary" data-key="done-summary">
+            <span class="group-title">
+              ${icon('chevron', 'icon done-chevron')}
+              <span>Done today</span>
+              <span class="group-count"><span class="visually-hidden">, </span>${tasks.length}<span class="visually-hidden"> ${plural(tasks.length, 'task', 'tasks')}</span></span>
+            </span>
           </summary>
           <ul class="rows" role="list">${tasks.map((t) => rowHTML(t, now, 'done')).join('')}</ul>
         </details>
       </section>`;
   }
 
-  /* Three equal blocks in list order; each jumps to its group. Overdue only
-     takes the accent and icon when there is something overdue. */
+  /* Three equal blocks in list order; each with tasks jumps to its group.
+     At 0 there is no group to jump to, so the block is plain text.
+     Overdue only takes the accent and icon when there is something overdue. */
   function statsHTML(g) {
     const stat = (key, label, n) => {
       const hot = key === 'overdue' && n > 0;
-      return `
-        <a class="stat${hot ? ' stat--hot' : ''}" href="#h-${key}" data-jump="h-${key}" data-key="stat-${key}">
+      const inner = `
           <span class="stat-num">${n}</span>
-          <span class="stat-label">${hot ? icon('alert', 'icon icon--sm') : ''}${label}</span>
+          <span class="stat-label">${hot ? icon('alert', 'icon icon--sm') : ''}${label}</span>`;
+      if (!n) return `<p class="stat stat--zero">${inner}</p>`;
+      return `
+        <a class="stat${hot ? ' stat--hot' : ''}" href="#h-${key}" data-jump="h-${key}" data-key="stat-${key}">${inner}
         </a>`;
     };
     return stat('overdue', 'Overdue', g.overdue.length) +
@@ -336,18 +350,15 @@
     el.date.textContent = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
     el.stats.innerHTML = statsHTML(g);
 
+    const allClear = !g.overdue.length && !g.today.length && !g.eod.length && !g.upcoming.length;
     el.groups.innerHTML = [
-      groupHTML({ key: 'overdue', title: 'Overdue', iconName: 'alert', now, tasks: g.overdue,
-        empty: 'Nothing overdue. Every promise is on time.' }),
-      groupHTML({ key: 'today', title: 'Due today', iconName: 'sun', now, tasks: g.today,
-        empty: 'Nothing else due today.' }),
+      allClear ? '<p class="all-clear">Nothing owed right now. Every promise is kept.</p>' : '',
+      groupHTML({ key: 'overdue', title: 'Overdue', iconName: 'alert', now, tasks: g.overdue }),
+      groupHTML({ key: 'today', title: 'Due today', iconName: 'sun', now, tasks: g.today }),
       groupHTML({ key: 'eod', title: 'End of day', iconName: 'moon', now,
-        aside: eodDeadline(now), tasks: g.eod,
-        empty: 'No rejections waiting.' }),
-      g.upcoming.length
-        ? groupHTML({ key: 'upcoming', title: 'Coming up', iconName: 'calendar', now,
-            note: 'Due after today.', tasks: g.upcoming, empty: '' })
-        : '',
+        aside: eodDeadline(now), tasks: g.eod }),
+      groupHTML({ key: 'upcoming', title: 'Coming up', iconName: 'calendar', now,
+        note: 'Due after today.', tasks: g.upcoming }),
       doneHTML(g.done, now),
     ].join('');
 
@@ -384,8 +395,12 @@
     toastTimer = setTimeout(hideToast, TOAST_MS);
   }
 
-  function showToast(text) {
+  /* One toast at a time. Only "Marked done" offers Undo; any other toast
+     replaces it, so the pending undo is dropped (Done today still restores). */
+  function showToast(text, { undo = false } = {}) {
+    if (!undo) lastDoneId = null;
     el.toastText.textContent = text;
+    el.undo.hidden = !undo;
     el.toast.hidden = false;
     requestAnimationFrame(() => el.toast.classList.add('is-visible'));
     startToastTimer();
@@ -393,7 +408,7 @@
 
   function hideToast() {
     clearTimeout(toastTimer);
-    if (el.toast.contains(document.activeElement)) el.input.focus();
+    if (el.toast.contains(document.activeElement)) el.addToggle.focus();
     el.toast.classList.remove('is-visible');
     el.toast.hidden = true;
     lastDoneId = null;
@@ -414,8 +429,8 @@
     task.doneAt = Date.now();
     save();
     lastDoneId = id;
-    render({ focusKey: next ? next.dataset.key : 'add-input' });
-    showToast('Marked done');
+    render({ focusKey: next ? next.dataset.key : 'add-toggle' });
+    showToast('Marked done', { undo: true });
     announce(`Marked done: ${task.title}. Undo is available for 6 seconds.`);
   }
 
@@ -504,7 +519,21 @@
     newRows.set(task.id, now + NEW_ROW_MS);
     render();
     setTimeout(render, NEW_ROW_MS + 50);
+    showToast('Assessment added from Granola');
     announce(`Call with ${c.name} ended. Added from Granola: Send assessment to ${role.manager}, due in 24 hours.`);
+  }
+
+  /* Add is a secondary action: a panel under the date row, not a modal. */
+  function openAdd() {
+    el.addPanel.hidden = false;
+    el.addToggle.setAttribute('aria-expanded', 'true');
+    el.input.focus();
+  }
+
+  function closeAdd() {
+    el.addPanel.hidden = true;
+    el.addToggle.setAttribute('aria-expanded', 'false');
+    el.addToggle.focus();
   }
 
   function resetDemo() {
@@ -535,6 +564,8 @@
     el.announcer = document.getElementById('announcer');
     el.footerNote = document.querySelector('.footer-note');
     el.input.dataset.key = 'add-input';
+    el.addToggle = document.getElementById('add-toggle');
+    el.addPanel = document.getElementById('add-panel');
 
     const now = Date.now();
     state = load();
@@ -553,6 +584,13 @@
     }
 
     el.form.addEventListener('submit', addTask);
+    el.addToggle.addEventListener('click', () => (el.addPanel.hidden ? openAdd() : closeAdd()));
+    document.getElementById('add-close').addEventListener('click', closeAdd);
+    el.addPanel.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      closeAdd();
+    });
     el.groups.addEventListener('change', (e) => {
       const box = e.target.closest('.row-check');
       if (!box) return;

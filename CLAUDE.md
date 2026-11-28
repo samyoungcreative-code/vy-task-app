@@ -22,6 +22,8 @@ by which promise breaks first.
 - No hue. State is shown by contrast, weight and surface. The one exception is `--overdue`, used only for overdue and always next to a text label.
 - Show each fact once, at the highest level where it is true (group headers carry shared context, rows carry what differs).
 - Priority has two visual states: P0 emphasised, P1 to P3 plain; time left is the primary signal.
+- The first screen is what Vy works through: date, stat strip, list. Manual add is secondary, a panel behind the "Add task" button. Demo controls sit in the footer under "Demo".
+- Counts live in the stat strip only. Group headings carry no counts (except collapsed Done today), and empty groups are hidden.
 
 ## Accessibility
 - Real button, input, select and checkbox elements, each with a label.

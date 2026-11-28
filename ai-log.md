@@ -33,3 +33,13 @@ Goal: review found the list too dense to scan, so each fact is now shown once an
 - Priority has two states (P0 filled, P1 to P3 plain mono text). Meta separators are drawn in CSS so wrapped lines never end in a dot.
 - Undo has no time limit: unticking in Done today restores a row. The toast button reads "Undo (Cmd+Z)" or "Undo (Ctrl+Z)", and the shortcut never fires in text fields or selects.
 - Caught in review: repeated indicators on every row, priority encoded twice, a timed-only undo keyboard users could barely reach, wrapped lines ending in a stray dot.
+
+### Prompt 1.2, polish pass
+
+Goal: a calmer, noise-free first screen, with manual add made secondary.
+
+- The always-visible add bar became an "Add task" button beside the date that opens a panel (not a modal); focus moves to the input, Enter keeps it open, Esc returns focus to the button.
+- Counts live only in the stat strip; group headings drop them (Done today keeps its count), empty groups are hidden, and a stat at 0 is plain text.
+- Priority moved to a fixed column at the start of line 1, so priority and time form two aligned scan columns. Every group heading, Done today included, shares one style.
+- Wordmark is now "kept." with no tick. Demo controls sit in a boxed "Demo" group in the footer, and Simulate call ended shows a toast.
+- Caught in review: the skip link pointed at the add input, which is now hidden behind the panel, so it targets the list; long durations already showed days, so no change was needed there.
