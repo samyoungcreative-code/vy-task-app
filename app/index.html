@@ -25,46 +25,42 @@
 
   <main id="main" class="column" tabindex="-1">
     <div class="today-head">
-      <div class="today-row">
-        <h1 class="today-title"><span class="visually-hidden">Today, </span><span id="today-date"></span></h1>
-        <button class="add-toggle" type="button" id="add-toggle" aria-expanded="false" aria-controls="add-panel">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-          Add task
-        </button>
-      </div>
+      <h1 class="today-title"><span class="visually-hidden">Today, </span><span id="today-date"></span></h1>
+      <button class="add-toggle" type="button" id="add-toggle" aria-expanded="false" aria-controls="add-panel">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        Add task
+      </button>
+    </div>
 
-      <div class="add-panel" id="add-panel" hidden>
-        <form class="add" id="add-form" autocomplete="off" aria-label="Add a task">
-          <label class="visually-hidden" for="add-input">New task</label>
-          <input class="add-input" id="add-input" name="title" type="text"
-                 placeholder="Add a task, for example: Reply to Maya about the offer"
-                 aria-describedby="add-hint" maxlength="140">
-          <div class="add-field">
-            <label class="add-label" for="add-role">Role</label>
-            <select class="add-select" id="add-role" name="role">
-              <option value="">No role</option>
-            </select>
-          </div>
-          <div class="add-field">
-            <label class="add-label" for="add-when">When</label>
-            <select class="add-select" id="add-when" name="when">
-              <option value="today" selected>Today</option>
-              <option value="eod">End of day</option>
-              <option value="tomorrow">Tomorrow</option>
-            </select>
-          </div>
-          <button class="add-button" type="submit">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
-            Add
+    <!-- Opens in place of "Add task", at the top of the list, as a row being created. -->
+    <div class="add-panel" id="add-panel" hidden>
+      <form class="add-row" id="add-form" autocomplete="off" aria-label="Add a task">
+        <span class="add-mark" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </span>
+        <label class="visually-hidden" for="add-input">New task</label>
+        <input class="add-input" id="add-input" name="title" type="text"
+               placeholder="Reply to Maya Okafor" aria-describedby="add-hint" maxlength="140">
+        <div class="add-actions">
+          <button class="add-button" type="submit">Add</button>
+          <button class="add-close" type="button" id="add-close" aria-label="Close add task">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
-          <p class="visually-hidden" id="add-hint">Press Enter to add. The panel stays open for the next task. Press Escape to close.</p>
-        </form>
-        <button class="add-close" type="button" id="add-close" aria-label="Close add task">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-        </button>
-      </div>
-
-      <nav class="stats" id="stats" aria-label="Jump to a group"></nav>
+        </div>
+        <div class="add-meta">
+          <label class="add-label" for="add-role">Role</label>
+          <select class="add-select" id="add-role" name="role">
+            <option value="">No role</option>
+          </select>
+          <label class="add-label" for="add-when">When</label>
+          <select class="add-select" id="add-when" name="when">
+            <option value="today" selected>Through the day</option>
+            <option value="eod">End of day</option>
+            <option value="tomorrow">Tomorrow</option>
+          </select>
+        </div>
+        <p class="visually-hidden" id="add-hint">Press Enter to add. The panel stays open for the next task. Press Escape to close.</p>
+      </form>
     </div>
 
     <div id="groups"></div>

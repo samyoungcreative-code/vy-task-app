@@ -4,7 +4,9 @@
 (() => {
   'use strict';
 
-  const STORAGE_KEY = 'kept.v1';
+  // v2: assessment tasks name the candidate and carry the hiring manager.
+  const STORAGE_KEY = 'kept.v2';
+  const STORAGE_VERSION = 2;
   const MIN = 60 * 1000;
   const HOUR = 60 * MIN;
   const DAY = 24 * HOUR;
@@ -14,7 +16,8 @@
   const NEW_ROW_MS = 2500;
   const TICK_MS = 30 * 1000;
 
-  /* Invented roles and candidates. Hiring managers are invented too. */
+  /* Invented roles and candidates. Hiring managers are invented too.
+     Priority only breaks ties in the sort; the UI shows P0 alone. */
   const ROLES = [
     { id: 'sbe', name: 'Senior Backend Engineer', priority: 0, manager: 'Tomás Reyes' },
     { id: 'ae',  name: 'Account Executive',       priority: 1, manager: 'Hannah Lindqvist' },
@@ -38,13 +41,11 @@
   ];
 
   const SOURCES = { ashby: 'from Ashby', granola: 'from Granola', you: 'added by you' };
+  const ASSESSMENT_PROMISE = 'Write-up owed 24h after call';
 
   /* Inline Lucide icons (stroke set in CSS from --ctl-stroke). */
   const ICONS = {
     alert: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
-    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
-    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
-    calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
     chevron: '<path d="m9 18 6-6-6-6"/>',
   };
   const icon = (name, cls = 'icon') =>
@@ -78,8 +79,9 @@
 
   const UNIT_WORDS = { m: ['minute', 'minutes'], h: ['hour', 'hours'], d: ['day', 'days'] };
 
-  /* Floors a duration to the unit shown on screen. `mins` is the shown value in
-     minutes, used as the sort key so rows that read the same sort by priority. */
+  /* Floors a duration to the unit shown on screen: minutes under an hour,
+     hours under 48h, days from 48h. `mins` is the shown value in minutes,
+     used as the sort key so rows that read the same sort by priority. */
   const span = (ms) => {
     const m = Math.max(1, Math.floor(ms / MIN));
     if (m < 60) return { n: m, u: 'm', mins: m };
@@ -88,15 +90,15 @@
     const d = Math.floor(h / 24);
     return { n: d, u: 'd', mins: d * 1440 };
   };
+  const spanWords = (s) => `${s.n} ${UNIT_WORDS[s.u][s.n === 1 ? 0 : 1]}`;
 
   const timeLeft = (task, now) => {
     const diff = task.due - now;
     const s = span(Math.abs(diff));
-    const words = `${s.n} ${UNIT_WORDS[s.u][s.n === 1 ? 0 : 1]}`;
     if (diff <= 0) {
-      return { overdue: true, key: -s.mins, short: `${s.n}${s.u} late`, long: `${words} late` };
+      return { overdue: true, key: -s.mins, short: `${s.n}${s.u} late`, long: `${spanWords(s)} late` };
     }
-    return { overdue: false, key: s.mins, short: `${s.n}${s.u} left`, long: `${words} left` };
+    return { overdue: false, key: s.mins, short: `${s.n}${s.u} left`, long: `${spanWords(s)} left` };
   };
 
   /* ---------- State ---------- */
@@ -115,31 +117,46 @@
 
   function seed(now) {
     const untilMidnight = endOfDay(now) - now;
-    /* Due later today: the wanted offset, squeezed before midnight if the demo
-       is opened late, so these always land in "Due today". */
-    const later = (mins, share) => now + Math.max(5 * MIN, Math.min(mins * MIN, untilMidnight * share));
     const eod = nextCutoff(now);
+    /* "Through the day" seeds sit at least an hour from the 5:30pm cutoff, so
+       their time left never reads the same as the End of day heading. */
+    const awayFromCutoff = (due) => {
+      if (Math.abs(due - eod) >= HOUR) return due;
+      const before = eod - 75 * MIN;
+      return before > now + 5 * MIN ? before : Math.min(eod + 75 * MIN, endOfDay(now) - 2 * MIN);
+    };
+    /* Due later today: the wanted offset, squeezed before midnight if the demo
+       is opened late, so these always land in "Through the day". */
+    const later = (mins, share) =>
+      awayFromCutoff(now + Math.max(5 * MIN, Math.min(mins * MIN, untilMidnight * share)));
     const doneEarlier = (mins) => Math.max(startOfDay(now), now - mins * MIN);
     let n = 0;
-    const t = (o) => ({ id: `s${++n}`, kind: 'task', rejection: false, candidate: null, createdAt: now, doneAt: null, ...o });
-    const owed = (name) => `Write-up owed 24h after call with ${name}`;
+    const t = (o) => ({
+      id: `s${++n}`, kind: 'task', rejection: false, assessment: false, candidate: null,
+      manager: null, createdAt: now, doneAt: null, ...o,
+    });
+    const assess = (name, roleId, o) => {
+      const role = ROLES.find((r) => r.id === roleId);
+      return t({ title: `Send assessment on ${name}`, role: roleId, candidate: name, manager: role.manager,
+        assessment: true, promise: ASSESSMENT_PROMISE, source: 'granola', ...o });
+    };
 
     return {
-      version: 1,
+      version: STORAGE_VERSION,
       seededAt: now,
       roles: ROLES.map((r) => ({ ...r })),
       tasks: [
         // Overdue
         t({ title: 'Reply to Maya Okafor', role: 'sbe', candidate: 'Maya Okafor', promise: 'Promised a reply within 48h', due: now - 3 * HOUR - 10 * MIN, source: 'ashby' }),
-        t({ title: 'Send assessment to Imani Clarke', role: 'pd', candidate: 'Aisha Rahman', promise: owed('Aisha Rahman'), due: now - 70 * MIN, source: 'granola' }),
+        assess('Aisha Rahman', 'pd', { due: now - 70 * MIN }),
         t({ title: 'Send rejection to Felix Brandt', role: 'sdr', kind: 'eod', rejection: true, candidate: 'Felix Brandt', promise: 'Promised an answer by 5:30pm', due: prevCutoff(now), source: 'ashby' }),
-        // Due today
+        // Through the day
         t({ title: 'Follow up with Jonas Berg', role: 'ae', candidate: 'Jonas Berg', promise: 'No reply in 3 days, follow-up promised', due: later(130, 0.3), source: 'ashby' }),
         t({ title: 'Reply to Leo Marchetti', role: 'sbe', candidate: 'Leo Marchetti', promise: 'Promised a reply within 24h', due: later(150, 0.35), source: 'granola' }),
-        t({ title: 'Send assessment to Tomás Reyes', role: 'sbe', candidate: 'Priya Nair', promise: owed('Priya Nair'), due: later(250, 0.5), source: 'granola' }),
+        assess('Priya Nair', 'sbe', { due: later(250, 0.5) }),
         t({ title: 'Review application from Chen Wei', role: 'ops', candidate: 'Chen Wei', promise: 'Application review promised within 2 weeks', due: later(320, 0.65), source: 'ashby' }),
         t({ title: 'Reply to Rosa Delgado', role: 'pd', candidate: 'Rosa Delgado', promise: 'Promised a reply within 48h', due: later(430, 0.8), source: 'ashby' }),
-        t({ title: 'Call Ola Adeyemi about notice period', role: 'ae', promise: 'Set for today', due: endOfDay(now) - MIN, source: 'you' }),
+        t({ title: 'Call Ola Adeyemi about notice period', role: 'ae', promise: 'Set for today', due: awayFromCutoff(endOfDay(now) - MIN), source: 'you' }),
         // End of day
         t({ title: 'Send rejection to Ben Hartley', role: 'ae', kind: 'eod', rejection: true, candidate: 'Ben Hartley', promise: 'Rejection promised today', due: eod, source: 'ashby' }),
         t({ title: 'Send rejection to Nadia Sokolova', role: 'ops', kind: 'eod', rejection: true, candidate: 'Nadia Sokolova', promise: 'Rejection promised today', due: eod, source: 'ashby' }),
@@ -156,10 +173,11 @@
       const probe = '__kept_probe__';
       localStorage.setItem(probe, probe);
       localStorage.removeItem(probe);
+      localStorage.removeItem('kept.v1'); // superseded by v2
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const data = JSON.parse(raw);
-      if (data && data.version === 1 && Array.isArray(data.tasks) && Array.isArray(data.roles)) return data;
+      if (data && data.version === STORAGE_VERSION && Array.isArray(data.tasks) && Array.isArray(data.roles)) return data;
     } catch (err) {
       storageOK = false;
     }
@@ -192,6 +210,7 @@
     return 'upcoming';
   }
 
+  /* Time left first; priority only breaks ties between rows that read the same. */
   function byPromise(now) {
     return (a, b) =>
       timeLeft(a, now).key - timeLeft(b, now).key ||
@@ -220,31 +239,33 @@
   const el = {};
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const plural = (n, one, many) => (n === 1 ? one : many);
-  /* Say it once: the group header carries what every row in it shares
-     (overdue state, the 5:30pm deadline); rows carry only what differs. */
+
+  /* A row reads checkbox, task, time. The group heading carries what every row
+     shares (overdue state, the 5:30pm deadline); rows carry only what differs. */
   function rowHTML(task, now, group) {
     const id = esc(task.id);
     const role = roleById(task.role);
     const done = Boolean(task.doneAt);
-    const untimed = group === 'eod'; // the deadline lives in the End of day header
+    const untimed = group === 'eod'; // the deadline lives in the End of day heading
     const time = done || untimed ? null : timeLeft(task, now);
+    const p0 = Boolean(role && role.priority === 0);
     const classes = ['row'];
     if (time && time.overdue) classes.push('row--late');
     if (untimed) classes.push('row--untimed');
     if (done) classes.push('row--done');
     if (newRows.has(task.id)) classes.push('row--new');
 
-    // Line 1 starts with priority in its own column, so priority (left) and
-    // time (right) scan as two aligned columns. Tasks without a role leave it blank.
-    const prioHTML = role
-      ? `<span class="row-prio badge${role.priority === 0 ? ' badge--p0' : ''}" id="prio-${id}"><span class="visually-hidden">Priority </span>P${role.priority}</span>`
-      : '<span class="row-prio" aria-hidden="true"></span>';
+    // P0 is the only priority shown: a text tag straight after the title.
+    const tagHTML = p0
+      ? ` <span class="tag-p0" id="prio-${id}"><span class="visually-hidden">Priority </span>P0</span>`
+      : '';
 
-    // Line 2, in order: role, promise, source (quietest).
+    // Line 2: promise first and most readable, then who it is for, role, source (quietest).
     // Separators are drawn in CSS; the hidden commas give screen readers pauses.
     const meta = [];
-    if (role) meta.push(`<span class="meta-role">${esc(role.name)}</span>`);
     if (task.promise) meta.push(`<span class="meta-promise">${esc(task.promise)}</span>`);
+    if (task.manager) meta.push(`<span class="meta-for">for ${esc(task.manager)}</span>`);
+    if (role) meta.push(`<span class="meta-role">${esc(role.name)}</span>`);
     meta.push(`<span class="meta-source">${esc(SOURCES[task.source] || '')}</span>`);
     const metaHTML = meta
       .map((m, i) => (i ? m.replace('>', '><span class="visually-hidden">, </span>') : m))
@@ -258,31 +279,38 @@
     }
     const describedBy = [
       untimed ? 'deadline-eod' : `time-${id}`,
-      role ? `prio-${id}` : '',
+      p0 ? `prio-${id}` : '',
       `meta-${id}`,
     ].filter(Boolean).join(' ');
 
+    // The checkbox sits in a padded label so its hit area is 44px
+    // without making the row any taller.
     return `
       <li class="${classes.join(' ')}" data-id="${id}">
-        <input class="row-check" type="checkbox" id="cb-${id}" data-key="cb-${id}" data-id="${id}"
-               aria-describedby="${describedBy}"${done ? ' checked' : ''}>
-        ${prioHTML}
-        <label class="row-title" for="cb-${id}">${esc(task.title)}</label>
+        <label class="row-hit"><input class="row-check" type="checkbox" id="cb-${id}" data-key="cb-${id}" data-id="${id}"
+               aria-describedby="${describedBy}"${done ? ' checked' : ''}></label>
+        <p class="row-main"><label class="row-title" for="cb-${id}">${esc(task.title)}</label>${tagHTML}</p>
         ${timeHTML}
         <p class="row-meta" id="meta-${id}">${metaHTML}</p>
       </li>`;
   }
 
-  /* Counts live in the stat strip, so group headings carry only their title and
-     shared context. An empty group is not rendered at all. */
-  function groupHTML({ key, title, iconName, note, aside, tasks, now }) {
+  /* One heading style for every group: title, optional context, count in mono.
+     Screen readers hear e.g. "Overdue, 3 tasks". Empty groups are not rendered. */
+  function countHTML(n) {
+    return `<span class="group-count"><span class="visually-hidden">, </span>${n}<span class="visually-hidden"> ${plural(n, 'task', 'tasks')}</span></span>`;
+  }
+
+  function groupHTML({ key, title, context, iconName, note, aside, tasks, now }) {
     if (!tasks.length) return '';
     return `
       <section class="group group--${key}" aria-labelledby="h-${key}">
         <div class="group-head">
-          <h2 class="group-title" id="h-${key}" tabindex="-1">
-            ${icon(iconName)}
-            <span>${title}</span>
+          <h2 class="group-title" id="h-${key}">
+            ${iconName ? icon(iconName) : ''}
+            <span>${title}${context ? `<span class="group-context">, ${context}</span>` : ''}</span>
+            ${context ? '<span class="group-sep" aria-hidden="true">·</span>' : ''}
+            ${countHTML(tasks.length)}
           </h2>
           ${aside ? `<p class="group-aside" id="deadline-${key}">${aside}</p>` : ''}
           ${note ? `<p class="group-note">${note}</p>` : ''}
@@ -291,8 +319,7 @@
       </section>`;
   }
 
-  /* Done today shares the heading style. It keeps a count because it is collapsed,
-     and its chevron sits where the other groups have an icon. */
+  /* Done today shares the heading style; its chevron shows it expands. */
   function doneHTML(tasks, now) {
     if (!tasks.length) return '';
     return `
@@ -302,7 +329,7 @@
             <span class="group-title">
               ${icon('chevron', 'icon done-chevron')}
               <span>Done today</span>
-              <span class="group-count"><span class="visually-hidden">, </span>${tasks.length}<span class="visually-hidden"> ${plural(tasks.length, 'task', 'tasks')}</span></span>
+              ${countHTML(tasks.length)}
             </span>
           </summary>
           <ul class="rows" role="list">${tasks.map((t) => rowHTML(t, now, 'done')).join('')}</ul>
@@ -310,55 +337,35 @@
       </section>`;
   }
 
-  /* Three equal blocks in list order; each with tasks jumps to its group.
-     At 0 there is no group to jump to, so the block is plain text.
-     Overdue only takes the accent and icon when there is something overdue. */
-  function statsHTML(g) {
-    const stat = (key, label, n) => {
-      const hot = key === 'overdue' && n > 0;
-      const inner = `
-          <span class="stat-num">${n}</span>
-          <span class="stat-label">${hot ? icon('alert', 'icon icon--sm') : ''}${label}</span>`;
-      if (!n) return `<p class="stat stat--zero">${inner}</p>`;
-      return `
-        <a class="stat${hot ? ' stat--hot' : ''}" href="#h-${key}" data-jump="h-${key}" data-key="stat-${key}">${inner}
-        </a>`;
-    };
-    return stat('overdue', 'Overdue', g.overdue.length) +
-      stat('today', 'Due today', g.today.length) +
-      stat('eod', 'End of day', g.eod.length);
+  /* End of day heading context: "by 5:30pm", or "by 5:30pm tomorrow" after the cutoff. */
+  function eodContext(now) {
+    return `by 5:30pm${nextCutoff(now) >= endOfDay(now) ? ' tomorrow' : ''}`;
   }
 
-  /* "by 5:30pm · 6h left", live. After 5:30pm it points at tomorrow's cutoff. */
-  function eodDeadline(now) {
-    const cutoff = nextCutoff(now);
-    const day = cutoff >= endOfDay(now) ? ' tomorrow' : '';
-    const left = span(cutoff - now);
-    const words = `${left.n} ${UNIT_WORDS[left.u][left.n === 1 ? 0 : 1]}`;
-    return `<span aria-hidden="true">by 5:30pm${day} · ${left.n}${left.u} left</span><span class="visually-hidden">Due by 5:30pm${day}, ${words} left</span>`;
+  /* Live time left to the cutoff, shown at the right of the End of day heading. */
+  function eodLeft(now) {
+    const left = span(nextCutoff(now) - now);
+    return `<span aria-hidden="true">${left.n}${left.u} left</span><span class="visually-hidden">Due ${eodContext(now)}, ${spanWords(left)} left</span>`;
   }
 
   function render(opts = {}) {
     const now = Date.now();
     const active = document.activeElement;
-    const inList = active && (el.groups.contains(active) || el.stats.contains(active));
+    const inList = active && el.groups.contains(active);
     const focusKey = opts.focusKey || (inList ? active.dataset.key || active.id : null);
 
     for (const [id, expiry] of newRows) if (expiry <= now) newRows.delete(id);
 
     const g = grouped(now);
     el.date.textContent = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
-    el.stats.innerHTML = statsHTML(g);
 
     const allClear = !g.overdue.length && !g.today.length && !g.eod.length && !g.upcoming.length;
     el.groups.innerHTML = [
       allClear ? '<p class="all-clear">Nothing owed right now. Every promise is kept.</p>' : '',
       groupHTML({ key: 'overdue', title: 'Overdue', iconName: 'alert', now, tasks: g.overdue }),
-      groupHTML({ key: 'today', title: 'Due today', iconName: 'sun', now, tasks: g.today }),
-      groupHTML({ key: 'eod', title: 'End of day', iconName: 'moon', now,
-        aside: eodDeadline(now), tasks: g.eod }),
-      groupHTML({ key: 'upcoming', title: 'Coming up', iconName: 'calendar', now,
-        note: 'Due after today.', tasks: g.upcoming }),
+      groupHTML({ key: 'today', title: 'Through the day', now, tasks: g.today }),
+      groupHTML({ key: 'eod', title: 'End of day', context: eodContext(now), aside: eodLeft(now), now, tasks: g.eod }),
+      groupHTML({ key: 'upcoming', title: 'Coming up', note: 'Due after today.', now, tasks: g.upcoming }),
       doneHTML(g.done, now),
     ].join('');
 
@@ -371,16 +378,8 @@
     }
   }
 
-  function jumpTo(event) {
-    const link = event.target.closest('a[data-jump]');
-    if (!link) return;
-    const heading = document.getElementById(link.dataset.jump);
-    if (!heading) return;
-    event.preventDefault();
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    heading.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
-    heading.focus({ preventScroll: true });
-  }
+  /* Where focus goes when the list has nothing left to land on. */
+  const homeFocusKey = () => (el.addPanel.hidden ? 'add-toggle' : 'add-input');
 
   /* ---------- Announcements and toast ---------- */
 
@@ -408,7 +407,7 @@
 
   function hideToast() {
     clearTimeout(toastTimer);
-    if (el.toast.contains(document.activeElement)) el.addToggle.focus();
+    if (el.toast.contains(document.activeElement)) document.getElementById(homeFocusKey()).focus();
     el.toast.classList.remove('is-visible');
     el.toast.hidden = true;
     lastDoneId = null;
@@ -429,7 +428,7 @@
     task.doneAt = Date.now();
     save();
     lastDoneId = id;
-    render({ focusKey: next ? next.dataset.key : 'add-toggle' });
+    render({ focusKey: next ? next.dataset.key : homeFocusKey() });
     showToast('Marked done', { undo: true });
     announce(`Marked done: ${task.title}. Undo is available for 6 seconds.`);
   }
@@ -468,7 +467,9 @@
       role: el.role.value || null,
       kind: 'task',
       rejection: /reject/i.test(title),
+      assessment: false,
       candidate: null,
+      manager: null,
       source: 'you',
       createdAt: now,
       doneAt: null,
@@ -492,23 +493,33 @@
     newRows.set(task.id, now + NEW_ROW_MS);
     render();
     setTimeout(render, NEW_ROW_MS + 50);
-    const where = { today: 'Due today', eod: 'End of day', tomorrow: 'Coming up' }[when];
+    const where = { today: 'Through the day', eod: 'End of day', tomorrow: 'Coming up' }[when];
     announce(`Added: ${title}. In ${where}.`);
   }
 
+  /* A call ends: Granola adds the write-up the hiring manager is owed.
+     Candidates who already have an assessment task (open or done) are skipped. */
   function simulateCall() {
     const now = Date.now();
-    const c = CANDIDATES[Math.floor(Math.random() * CANDIDATES.length)];
+    const taken = new Set(state.tasks.filter((t) => t.assessment).map((t) => t.candidate));
+    const pool = CANDIDATES.filter((c) => !taken.has(c.name) && roleById(c.role));
+    if (!pool.length) {
+      showToast('Every candidate already has an assessment');
+      announce('No call to simulate. Every candidate already has an assessment.');
+      return;
+    }
+    const c = pool[Math.floor(Math.random() * pool.length)];
     const role = roleById(c.role);
-    if (!role) return;
     const task = {
       id: uid(),
-      title: `Send assessment to ${role.manager}`,
+      title: `Send assessment on ${c.name}`,
       role: role.id,
       kind: 'task',
       rejection: false,
+      assessment: true,
       candidate: c.name,
-      promise: `Write-up owed 24h after call with ${c.name}`,
+      manager: role.manager,
+      promise: ASSESSMENT_PROMISE,
       due: now + DAY,
       source: 'granola',
       createdAt: now,
@@ -520,18 +531,21 @@
     render();
     setTimeout(render, NEW_ROW_MS + 50);
     showToast('Assessment added from Granola');
-    announce(`Call with ${c.name} ended. Added from Granola: Send assessment to ${role.manager}, due in 24 hours.`);
+    announce(`Call with ${c.name} ended. Added from Granola: Send assessment on ${c.name}, for ${role.manager}, due in 24 hours.`);
   }
 
-  /* Add is a secondary action: a panel under the date row, not a modal. */
+  /* Add is secondary: the panel replaces the "Add task" button and sits at the
+     top of the list as a row being created. Not a modal. */
   function openAdd() {
     el.addPanel.hidden = false;
+    el.addToggle.hidden = true;
     el.addToggle.setAttribute('aria-expanded', 'true');
     el.input.focus();
   }
 
   function closeAdd() {
     el.addPanel.hidden = true;
+    el.addToggle.hidden = false;
     el.addToggle.setAttribute('aria-expanded', 'false');
     el.addToggle.focus();
   }
@@ -551,7 +565,6 @@
 
   function init() {
     el.date = document.getElementById('today-date');
-    el.stats = document.getElementById('stats');
     el.undoLabel = document.getElementById('toast-undo-label');
     el.groups = document.getElementById('groups');
     el.form = document.getElementById('add-form');
@@ -563,9 +576,9 @@
     el.undo = document.getElementById('toast-undo');
     el.announcer = document.getElementById('announcer');
     el.footerNote = document.querySelector('.footer-note');
-    el.input.dataset.key = 'add-input';
     el.addToggle = document.getElementById('add-toggle');
     el.addPanel = document.getElementById('add-panel');
+    el.input.dataset.key = 'add-input';
 
     const now = Date.now();
     state = load();
@@ -579,12 +592,12 @@
     for (const r of state.roles) {
       const opt = document.createElement('option');
       opt.value = r.id;
-      opt.textContent = `${r.name} (P${r.priority})`;
+      opt.textContent = r.name;
       el.role.append(opt);
     }
 
     el.form.addEventListener('submit', addTask);
-    el.addToggle.addEventListener('click', () => (el.addPanel.hidden ? openAdd() : closeAdd()));
+    el.addToggle.addEventListener('click', openAdd);
     document.getElementById('add-close').addEventListener('click', closeAdd);
     el.addPanel.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
@@ -598,7 +611,6 @@
       else restore(box.dataset.id, 'Moved back');
     });
     el.undo.addEventListener('click', undo);
-    el.stats.addEventListener('click', jumpTo);
 
     // Name the shortcut the way this keyboard labels it.
     const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';

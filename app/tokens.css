@@ -59,7 +59,6 @@
   --fs-base: 14px;  /* rows, inputs */
   --fs-md:   16px;  /* wordmark */
   --fs-lg:   20px;  /* page title */
-  --fs-stat: 28px;  /* stat strip numerals, mono */
 
   --lh-tight: 1.2;
   --lh-ui:    1.4;  /* portfolio --lh-body-ui */
@@ -92,19 +91,18 @@
   --gutter:  24px;
   --line:    1px;
   --time-col: 96px; /* fixed mono time column, lines up down the list */
-  --prio-col: 28px; /* fixed priority column after the checkbox */
   --meta-gap: 16px; /* gap between meta items; the separator sits in it */
-  --jump-margin: 24px; /* space above a group heading after a stat jump */
 
   /* Controls (portfolio --ctl, --ctl-stroke) */
   --ctl:        44px;
   --ctl-sm:     32px;   /* app: dense inputs and buttons */
-  --select-w:   136px;  /* app: add-form selects */
   --turn:       90deg;  /* app: open disclosure chevron */
   --ctl-stroke: 1.75;   /* Lucide stroke, also the wordmark check */
   --icon:       16px;
-  --icon-sm:    14px;
   --check:      18px;   /* checkbox size */
+  --hit:        44px;   /* app: checkbox hit area (WCAG 2.5.8 asks for 24px) */
+  --hit-pad:    calc((var(--hit) - var(--check)) / 2);
+  --r-pill:     999px;  /* app: fully rounded, the P0 tag */
 
   /* Focus (app) */
   --focus-w:      2px;

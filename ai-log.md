@@ -43,3 +43,13 @@ Goal: a calmer, noise-free first screen, with manual add made secondary.
 - Priority moved to a fixed column at the start of line 1, so priority and time form two aligned scan columns. Every group heading, Done today included, shares one style.
 - Wordmark is now "kept." with no tick. Demo controls sit in a boxed "Demo" group in the footer, and Simulate call ended shows a toast.
 - Caught in review: the skip link pointed at the add input, which is now hidden behind the panel, so it targets the list; long durations already showed days, so no change was needed there.
+
+### Prompt 1.3, second polish pass
+
+Goal: each row reads checkbox, task, time, with the promise as the most readable supporting line, and no duplicate structure or unneeded boxes.
+
+- Stat strip removed; counts return to the group headings in one mono style ("Overdue 3", "Through the day 6", "End of day, by 5:30pm · 3" with live time left).
+- The P column is gone. Only P0 rows show a hairline "P0" tag after the title; priority otherwise only breaks ties. Line 2 leads with the promise, then role, then source.
+- No boxes: rows split by hairlines, demo controls under a rule and a "Demo" label, only Overdue keeps its icon. Checkboxes get a 44px hit area without taller rows.
+- Add panel opens in place of "Add task" as a borderless row with quiet selects, Add and ×. Assessments name the candidate ("Send assessment on Leo Marchetti", "for Tomás Reyes") and Simulate never duplicates one; seeds keep clear of the 5:30pm time left.
+- Caught in review: an outside review found the leading P column read as the sort key (a P3 at the top of Overdue looked like a mistake), and the stat strip repeated the group headings.

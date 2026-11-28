@@ -30,8 +30,6 @@ button, input, select { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 
-.mono { font-family: var(--mono); font-size: var(--fs-xs); }
-
 /* Focus: one visible ring everywhere. */
 :focus-visible {
   outline: var(--focus-w) solid var(--ink);
@@ -65,7 +63,6 @@ button, input, select { font: inherit; color: inherit; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.icon--sm { width: var(--icon-sm); height: var(--icon-sm); }
 
 /* ---------- Masthead ---------- */
 
@@ -97,12 +94,14 @@ button, input, select { font: inherit; color: inherit; }
 main { padding-block: var(--s-8) var(--s-10); }
 main:focus { outline: none; } /* skip-link target only */
 
-.today-head { margin-bottom: var(--s-6); }
-.today-row {
+.today-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s-4);
+  min-height: var(--ctl-sm);
+  margin-bottom: var(--s-6);
+  padding-inline: var(--s-2);
 }
 .today-title {
   font-size: var(--fs-lg);
@@ -110,54 +109,13 @@ main:focus { outline: none; } /* skip-link target only */
   letter-spacing: var(--tr-head);
   line-height: var(--lh-tight);
 }
-/* Stat strip: three equal blocks, each a link to its group. */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--s-2);
-  margin-top: var(--s-4);
-}
-.stat {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-1);
-  padding: var(--s-3) var(--s-4);
-  background: var(--paper);
-  border: var(--line) solid var(--rule);
-  border-radius: var(--r-sm);
-  color: var(--ink);
-  text-decoration: none;
-}
-a.stat:hover { border-color: var(--edge); }
-/* At 0 there is nothing to jump to: same block, plain text, no hover. */
-.stat--zero { margin: 0; }
-.stat-num {
-  font-family: var(--mono);
-  font-size: var(--fs-stat);
-  font-weight: var(--w-medium);
-  line-height: var(--lh-tight);
-}
-.stat-label {
+
+.add-toggle {
   display: inline-flex;
   align-items: center;
-  gap: var(--s-1);
-  font-size: var(--fs-sm);
-  color: var(--quiet);
-}
-/* Only when something is overdue; the label text carries the meaning. */
-.stat--hot .stat-num,
-.stat--hot .stat-label { color: var(--overdue); }
-.stat--hot .stat-label { font-weight: var(--w-medium); }
-
-/* ---------- Add task (secondary) ---------- */
-
-.add-toggle,
-.add-close {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
   gap: var(--s-1);
   height: var(--ctl-sm);
+  padding-inline: var(--s-3);
   border: var(--line) solid var(--edge);
   border-radius: var(--r-sm);
   background: var(--paper);
@@ -165,62 +123,61 @@ a.stat:hover { border-color: var(--edge); }
   font-weight: var(--w-medium);
   cursor: pointer;
 }
-.add-toggle { padding-inline: var(--s-3); }
-.add-close { width: var(--ctl-sm); flex: none; }
-.add-toggle:hover,
-.add-close:hover,
-.add-toggle[aria-expanded="true"] { border-color: var(--ink); }
+.add-toggle:hover { border-color: var(--ink); }
+.add-toggle[hidden] { display: none; }
 
-/* A panel under the date row, not a modal. */
+/* ---------- Add panel: a row being created ---------- */
+
+/* One surface, laid out on the same grid as a task row.
+   No border: the focus ring is the only edge. */
 .add-panel {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin-top: var(--s-4);
+  margin-bottom: var(--s-6);
+  background: var(--paper);
+  border-radius: var(--r-sm);
 }
 .add-panel[hidden] { display: none; }
 
-.add {
-  flex: 1;
-  min-width: 0;
-  display: flex;
+.add-row {
+  display: grid;
+  grid-template-columns: var(--check) minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--s-2);
-  padding: var(--s-2);
-  background: var(--paper);
-  border: var(--line) solid var(--edge);
-  border-radius: var(--r-sm);
+  column-gap: var(--s-3);
+  row-gap: var(--s-1);
+  padding: var(--s-3) var(--s-2);
 }
-.add:focus-within { border-color: var(--ink); }
+
+.add-mark {
+  grid-column: 1;
+  grid-row: 1;
+  display: inline-flex;
+  justify-content: center;
+  color: var(--mute);
+}
 
 .add-input {
-  flex: 1;
+  grid-column: 2;
+  grid-row: 1;
   min-width: 0;
   height: var(--ctl-sm);
-  padding-inline: var(--s-2);
+  padding: 0 var(--s-1);
+  margin-left: calc(-1 * var(--s-1));
   border: 0;
+  border-radius: var(--r-sm);
   background: transparent;
   font-size: var(--fs-base);
+  font-weight: var(--w-medium);
 }
-.add-input::placeholder { color: var(--mute); opacity: 1; }
-.add-input:focus-visible { outline-offset: 0; border-radius: var(--r-sm); }
+.add-input::placeholder { color: var(--mute); font-weight: var(--w-regular); opacity: 1; }
+.add-input:focus-visible { outline-offset: 0; }
 
-.add-field { display: flex; align-items: center; gap: var(--s-1); }
-.add-label { font-size: var(--fs-sm); color: var(--mute); }
-.add-select {
-  height: var(--ctl-sm);
-  padding-inline: var(--s-2);
-  border: var(--line) solid var(--edge);
-  border-radius: var(--r-sm);
-  background: var(--paper);
-  font-size: var(--fs-sm);
-  width: var(--select-w);
-}
-
-.add-button {
-  display: inline-flex;
+.add-actions {
+  grid-column: 3;
+  grid-row: 1;
+  display: flex;
   align-items: center;
   gap: var(--s-1);
+}
+.add-button {
   height: var(--ctl-sm);
   padding-inline: var(--s-3);
   border: var(--line) solid var(--ink);
@@ -231,19 +188,57 @@ a.stat:hover { border-color: var(--edge); }
   cursor: pointer;
 }
 .add-button:hover { background: var(--ink-2); }
+.add-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ctl-sm);
+  height: var(--ctl-sm);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.add-close:hover { background: var(--paper-2); }
+
+/* Quiet inline selects, set like a row's second line. */
+.add-meta {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-2);
+  font-size: var(--fs-sm);
+}
+.add-label { color: var(--mute); }
+.add-label + .add-select + .add-label { margin-left: var(--s-3); }
+.add-select {
+  padding: var(--s-1);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  field-sizing: content; /* as wide as the chosen option, where supported */
+  cursor: pointer;
+}
+.add-select:hover { background: var(--paper-2); }
 
 /* ---------- Groups ---------- */
 
-.group { margin-bottom: var(--s-6); }
+.group { margin-bottom: var(--s-8); }
 
+/* One heading style for every group: title, optional context, mono count. */
 .group-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   column-gap: var(--s-4);
-  margin-bottom: var(--s-2);
-  padding-inline: var(--s-1) var(--s-4);
+  margin-bottom: var(--s-1);
+  padding: var(--s-1) var(--s-2);
 }
 .group-title {
   display: flex;
@@ -252,8 +247,14 @@ a.stat:hover { border-color: var(--edge); }
   font-size: var(--fs-base);
   font-weight: var(--w-semibold);
   letter-spacing: var(--tr-head);
-  scroll-margin-top: var(--jump-margin);
-  border-radius: var(--r-sm);
+}
+.group-context { font-weight: var(--w-regular); color: var(--quiet); }
+.group-sep { color: var(--mute); font-weight: var(--w-regular); }
+.group-count {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--w-regular);
+  color: var(--mute);
 }
 .group-aside {
   font-family: var(--mono);
@@ -261,56 +262,50 @@ a.stat:hover { border-color: var(--edge); }
   color: var(--ink-2);
   white-space: nowrap;
 }
-/* Only Done today shows a count (it is collapsed); the strip holds the rest. */
-.group-count {
-  font-family: var(--mono);
-  font-size: var(--fs-xs);
-  font-weight: var(--w-regular);
-  color: var(--mute);
-}
 .group-note {
   flex-basis: 100%;
   margin-top: var(--s-1);
-  padding-left: calc(var(--icon) + var(--s-2));
   font-size: var(--fs-sm);
   color: var(--mute);
 }
 
+/* Overdue keeps the only heading icon; its text names the state. */
 .group--overdue .group-title { color: var(--overdue); }
 
-.rows,
 .all-clear {
-  background: var(--paper);
-  border: var(--line) solid var(--rule);
-  border-radius: var(--r-sm);
-}
-.all-clear {
-  padding: var(--s-4);
+  padding: var(--s-4) var(--s-2);
   color: var(--quiet);
 }
 
 /* ---------- Rows ---------- */
 
-/* Line 1: check, priority (fixed column), next action, time (fixed column).
-   Line 2: role, promise, source. */
+/* No container: rows sit on the page, separated by hairlines.
+   Line 1: checkbox, task (with a P0 tag if any), time.
+   Line 2: promise, role, source. */
 .row {
   display: grid;
-  grid-template-columns: auto var(--prio-col) minmax(0, 1fr) var(--time-col);
+  grid-template-columns: var(--check) minmax(0, 1fr) var(--time-col);
   align-items: baseline;
   column-gap: var(--s-3);
   row-gap: var(--s-1);
-  padding: var(--s-3) var(--s-4);
-  border-top: var(--line) solid var(--rule);
+  padding: var(--s-3) var(--s-2);
+  border-radius: var(--r-sm);
 }
-.row:first-child { border-top: 0; border-radius: var(--r-sm) var(--r-sm) 0 0; }
-.row:last-child { border-radius: 0 0 var(--r-sm) var(--r-sm); }
-.row:only-child { border-radius: var(--r-sm); }
+.row + .row { border-top: var(--line) solid var(--rule); border-radius: 0; }
 .row:hover { background: var(--card); }
 
-.row-check {
+/* The padded label gives the checkbox a 44px hit area; the negative margin
+   keeps that padding out of the row's height. */
+.row-hit {
   grid-column: 1;
   grid-row: 1;
   align-self: center;
+  display: flex;
+  padding: var(--hit-pad);
+  margin: calc(-1 * var(--hit-pad));
+  cursor: pointer;
+}
+.row-check {
   width: var(--check);
   height: var(--check);
   margin: 0;
@@ -318,22 +313,33 @@ a.stat:hover { border-color: var(--edge); }
   cursor: pointer;
 }
 
-.row-prio {
+.row-main {
   grid-column: 2;
   grid-row: 1;
-  justify-self: start;
+  min-width: 0;
 }
-
+.row--untimed .row-main { grid-column: 2 / -1; }
 .row-title {
-  grid-column: 3;
-  grid-row: 1;
   font-weight: var(--w-medium);
   cursor: pointer;
 }
-.row--untimed .row-title { grid-column: 3 / -1; }
+
+/* P0, the only priority shown: hairline pill, ink text, never filled. */
+.tag-p0 {
+  display: inline-block;
+  margin-left: var(--s-2);
+  padding: 0 var(--s-2);
+  border: var(--line) solid var(--edge);
+  border-radius: var(--r-pill);
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-ui);
+  color: var(--ink);
+  white-space: nowrap;
+}
 
 .row-time {
-  grid-column: 4;
+  grid-column: 3;
   grid-row: 1;
   justify-self: end;
   text-align: right;
@@ -346,7 +352,7 @@ a.stat:hover { border-color: var(--edge); }
 /* Separators sit in the flex gap. The one before a line's first item
    falls outside the box and is clipped, so no line ends or starts with a dot. */
 .row-meta {
-  grid-column: 3 / -1;
+  grid-column: 2 / -1;
   grid-row: 2;
   display: flex;
   flex-wrap: wrap;
@@ -365,11 +371,9 @@ a.stat:hover { border-color: var(--edge); }
   width: var(--meta-gap);
   text-align: center;
   color: var(--mute);
-  font-family: var(--sans);
-  font-size: var(--fs-sm);
-  font-weight: var(--w-regular);
 }
-.meta-source { color: var(--mute); } /* the quietest item */
+.meta-promise { color: var(--ink-2); }  /* the most readable item on the line */
+.meta-source { color: var(--mute); }    /* the quietest */
 
 /* Late rows: accent on the time only. "late" is the text label;
    the Overdue heading names the state for the whole group. */
@@ -380,23 +384,7 @@ a.stat:hover { border-color: var(--edge); }
 .row--done .row-time { color: var(--mute); }
 
 /* Just added or restored: a brief surface change, no motion. */
-.row--new { background: var(--paper-2); }
-
-/* Priority, two states: P0 filled; P1 to P3 plain quiet mono text.
-   The P number always carries the meaning. */
-.badge {
-  font-family: var(--mono);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-ui);
-  color: var(--quiet);
-}
-.badge--p0 {
-  padding: 0 var(--s-1);
-  border-radius: var(--s-1);
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: var(--w-medium);
-}
+.row--new { background: var(--paper); }
 
 /* ---------- Done today ---------- */
 
@@ -413,6 +401,7 @@ a.stat:hover { border-color: var(--edge); }
 
 /* ---------- Footer ---------- */
 
+/* The footer's top hairline separates the demo controls from the product. */
 .footer { border-top: var(--line) solid var(--rule); }
 .footer-inner {
   display: flex;
@@ -426,15 +415,11 @@ a.stat:hover { border-color: var(--edge); }
   color: var(--mute);
 }
 
-/* Demo controls: labelled and boxed apart from the product. */
 .demo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-4);
-  padding: var(--s-1) var(--s-4);
-  border: var(--line) dashed var(--edge);
-  border-radius: var(--r-sm);
 }
 .demo-label {
   font-family: var(--mono);
@@ -501,9 +486,9 @@ a.stat:hover { border-color: var(--edge); }
   .toast { transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
   .add-panel:not([hidden]) { animation: panel-in var(--dur) var(--ease-out); }
 }
-@keyframes panel-in {
-  from { opacity: 0; transform: translateY(calc(-1 * var(--panel-shift))); }
-}
 @media (prefers-reduced-motion: reduce) {
   .done-chevron { transition: none; }
+}
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(calc(-1 * var(--panel-shift))); }
 }

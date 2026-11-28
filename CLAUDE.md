@@ -13,7 +13,7 @@ by which promise breaks first.
 ## Stack
 - Vanilla HTML, CSS and JS. No frameworks, no build step, no UI kit, no npm.
 - Icons are inline Lucide SVGs, stroke from `--ctl-stroke`.
-- State is in localStorage under `kept.v1`. Seed times are relative to the moment of seeding.
+- State is in localStorage under `kept.v2`. Seed times are relative to the moment of seeding.
 
 ## Styling
 - Every value in `styles.css` comes from a token in `tokens.css`. No hardcoded values.
@@ -21,15 +21,15 @@ by which promise breaks first.
 - Fixed type scale (`--fs-*`), not the portfolio's fluid sizes.
 - No hue. State is shown by contrast, weight and surface. The one exception is `--overdue`, used only for overdue and always next to a text label.
 - Show each fact once, at the highest level where it is true (group headers carry shared context, rows carry what differs).
-- Priority has two visual states: P0 emphasised, P1 to P3 plain; time left is the primary signal.
-- The first screen is what Vy works through: date, stat strip, list. Manual add is secondary, a panel behind the "Add task" button. Demo controls sit in the footer under "Demo".
-- Counts live in the stat strip only. Group headings carry no counts (except collapsed Done today), and empty groups are hidden.
+- Only P0 is shown, as a text tag after the title; priority otherwise only breaks ties in the sort. Time left is the primary signal.
+- The first screen is what Vy works through: date and list. Manual add is secondary, a row-style panel behind "Add task". Demo controls sit under "Demo" in the footer.
+- Counts live in the group headings, one mono style for all. Empty groups are hidden. No boxes around groups: rows are split by hairlines.
 
 ## Accessibility
 - Real button, input, select and checkbox elements, each with a label.
 - The whole flow works by keyboard, with a visible focus ring.
 - Text contrast at least 4.5:1; control edges and icons at least 3:1 (`--rule` is for separators only, use `--edge` for controls).
-- Overdue and priority never rely on colour alone.
+- Overdue and priority never rely on colour alone. Checkbox hit areas are at least 24px.
 - Changes are announced in the `aria-live="polite"` region. Respect `prefers-reduced-motion`.
 - `lang` set, one `h1`, header, main and footer landmarks.
 
