@@ -23,7 +23,7 @@
         <div class="hero-left hero-card">
           <h1 class="hero-headline">Kept: a task app for Vy</h1>
           <p class="hero-lede">Promises to candidates, in the order they break.</p>
-          <p class="hero-outline">Vy is the only in-house recruiter at Healthtech-1, and her week runs on promises: a reply within 24 to 48 hours of speaking, an application reviewed within 1 to 2 weeks, a follow-up after about 3 days. They're spread across four tools, and some slip. Kept puts them in one list, ordered by which promise breaks first.</p>
+          <p class="hero-outline">Vy, Founding Talent Partner and the only in-house recruiter at Healthtech-1, runs her week on promises: a reply within 24 to 48 hours of speaking, an application reviewed within 1 to 2 weeks, a follow-up after about 3 days. They're spread across four tools, and some slip. Kept puts them in one list, ordered by which promise breaks first.</p>
           <a class="pill on-dark" href="app/">
             <span>Open the app</span>
             <svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -33,7 +33,7 @@
           <!-- TODO: swap image for Loom. Replace the img below with this iframe and put the Loom embed link in place of LOOM_URL:
           <iframe src="LOOM_URL" title="Loom walkthrough of Kept" allow="fullscreen; picture-in-picture"></iframe>
           -->
-          <img src="assets/img/app-full.jpg" width="2400" height="2736" alt="Kept on Saturday 28 November. Three overdue tasks show hours late in red, six tasks through the day show hours left, three rejections are batched under End of day with 4 hours left before 5:30pm, and Achieved today is collapsed with 2 done. A quiet demo strip runs across the top." />
+          <img src="assets/img/Hero.png" width="1824" height="1768" alt="Kept on Saturday 28 November. Under Overdue, three tasks show hours late in red, led by Send rejection to Felix Brandt at 19h late. Below, six tasks through the day show hours left, from Reply to Leo Marchetti, tagged P0, at 1h left." />
         </div>
       </div>
     </div>
@@ -41,7 +41,7 @@
 
   <main class="wrap skip-target" id="project" tabindex="-1">
     <dl class="facts-v2">
-      <div class="fact-v2"><dt>For</dt><dd>Vy, recruiter</dd></div>
+      <div class="fact-v2"><dt>For</dt><dd>Vy, Founding Talent Partner</dd></div>
       <div class="fact-v2"><dt>Brief</dt><dd>Product Designer take-home</dd></div>
       <div class="fact-v2"><dt>Time</dt><dd>About 4 hours, 2 sessions</dd></div>
       <div class="fact-v2"><dt>Built with</dt><dd>HTML, CSS, JS and Claude Code</dd></div>
@@ -145,34 +145,27 @@
         <li><span><b>Source, quietest.</b> Where the task came from, at the lowest contrast on the row.</span></li>
       </ol>
 
-      <h3 class="look-h">Colour, from app/tokens.css</h3>
-      <ul class="swatches" aria-label="Colour tokens">
-        <li class="swatch" style="--c: var(--kept-paper)"><div class="swatch-chip"></div><p class="swatch-text"><b>--paper</b><span>Card surface, ink 19.3:1</span></p></li>
-        <li class="swatch" style="--c: var(--kept-paper-2)"><div class="swatch-chip"></div><p class="swatch-text"><b>--paper-2</b><span>Page, ink 17.7:1</span></p></li>
-        <li class="swatch" style="--c: var(--kept-rule)"><div class="swatch-chip"></div><p class="swatch-text"><b>--rule</b><span>Hairlines, 1.4:1, decorative</span></p></li>
-        <li class="swatch" style="--c: var(--kept-edge)"><div class="swatch-chip"></div><p class="swatch-text"><b>--edge</b><span>Control edges, 3.5:1</span></p></li>
-        <li class="swatch" style="--c: var(--kept-mute)"><div class="swatch-chip"></div><p class="swatch-text"><b>--mute</b><span>Source, 5.0:1</span></p></li>
-        <li class="swatch" style="--c: var(--kept-quiet)"><div class="swatch-chip"></div><p class="swatch-text"><b>--quiet</b><span>Meta line, 7.3:1</span></p></li>
-        <li class="swatch" style="--c: var(--kept-ink-2)"><div class="swatch-chip"></div><p class="swatch-text"><b>--ink-2</b><span>Promise, 17.4:1</span></p></li>
-        <li class="swatch" style="--c: var(--kept-ink)"><div class="swatch-chip"></div><p class="swatch-text"><b>--ink</b><span>Titles, 19.3:1</span></p></li>
-        <li class="swatch is-accent" style="--c: var(--kept-overdue)"><div class="swatch-chip"></div><p class="swatch-text"><b>--overdue</b><span>Overdue, 6.6:1</span></p></li>
-      </ul>
-
-      <h3 class="look-h">Type</h3>
-      <div class="specimens">
-        <div class="specimen">
-          <p class="specimen-name">General Sans</p>
-          <p class="specimen-big" aria-hidden="true">Aa</p>
-          <p class="specimen-row"><span>400</span> Promised a reply within 48h</p>
-          <p class="specimen-row" style="font-weight: 500"><span>500</span> Reply to Maya Okafor</p>
-          <p class="specimen-row" style="font-weight: 600"><span>600</span> Through the day</p>
+      <div class="tokens">
+        <div>
+          <h3 class="look-h">Colour, contrast on white</h3>
+          <ul class="chips" aria-label="Colour tokens from app/tokens.css">
+            <li style="--c: var(--kept-paper)"><span class="chip" aria-hidden="true"></span><b>--paper</b><span>ink 19.30</span></li>
+            <li style="--c: var(--kept-paper-2)"><span class="chip" aria-hidden="true"></span><b>--paper-2</b><span>ink 17.68</span></li>
+            <li style="--c: var(--kept-rule)"><span class="chip" aria-hidden="true"></span><b>--rule</b><span>1.43</span></li>
+            <li style="--c: var(--kept-edge)"><span class="chip" aria-hidden="true"></span><b>--edge</b><span>3.47</span></li>
+            <li style="--c: var(--kept-mute)"><span class="chip" aria-hidden="true"></span><b>--mute</b><span>5.04</span></li>
+            <li style="--c: var(--kept-quiet)"><span class="chip" aria-hidden="true"></span><b>--quiet</b><span>7.25</span></li>
+            <li style="--c: var(--kept-ink-2)"><span class="chip" aria-hidden="true"></span><b>--ink-2</b><span>17.40</span></li>
+            <li style="--c: var(--kept-ink)"><span class="chip" aria-hidden="true"></span><b>--ink</b><span>19.30</span></li>
+            <li class="is-accent" style="--c: var(--kept-overdue)"><span class="chip" aria-hidden="true"></span><b>--overdue</b><span>6.57</span></li>
+          </ul>
         </div>
-        <div class="specimen is-mono">
-          <p class="specimen-name">JetBrains Mono</p>
-          <p class="specimen-big" aria-hidden="true">3h late</p>
-          <p class="specimen-row"><span>Times</span> 2h left · 18h late</p>
-          <p class="specimen-row"><span>Counts</span> Overdue 3</p>
-          <p class="specimen-row"><span>Tag</span> P0</p>
+        <div>
+          <h3 class="look-h">Type</h3>
+          <ul class="faces" aria-label="Typefaces">
+            <li><b>General Sans</b><span>400, 500, 600</span><span class="face-eg">Reply to Maya Okafor</span></li>
+            <li><b>JetBrains Mono</b><span>400</span><span class="face-eg is-mono">3h late · Overdue 3 · P0</span></li>
+          </ul>
         </div>
       </div>
     </section>
@@ -190,19 +183,40 @@
         <li><h3>I check the report</h3><p>Each report against the plan, and the app by eye.</p></li>
         <li><h3>Fix prompt</h3><p>What I found becomes the next prompt.</p><span class="loop-back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.5v4h4"/></svg>Back to step 3</span></li>
       </ol>
-      <table class="cut-table is-wide-head">
-        <caption class="look-h">Mistakes and catches</caption>
-        <thead>
-          <tr><th scope="col">What it got wrong</th><th scope="col">How I caught it</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">The priority column read as the sort key</th><td>An outside review session</td></tr>
-          <tr><th scope="row">Undo had a time limit keyboard users couldn't reach</th><td>Checking the build report</td></tr>
-          <tr><th scope="row">Removing outlines also removed the surfaces</th><td>By eye</td></tr>
-          <tr><th scope="row">The wordmark floated above the page</th><td>By eye</td></tr>
-        </tbody>
-      </table>
-      <p class="overrule"><b>Where I overruled the AI:</b> a review guessed contrast from a screenshot (I measured 5:1) and misread a hiring manager as a candidate.</p>
+      <div class="miss">
+        <h3 class="miss-h">What it got wrong</h3>
+        <p class="miss-lede">Claude Code was fast and confident, and its own tests passed. My job was judgement: catching what passed but still failed Vy.</p>
+
+        <div class="miss-feature">
+          <span class="label">The biggest miss</span>
+          <p class="miss-feature-lead">It made priority the leading column, so the list looked sorted by priority, not deadline.</p>
+          <p class="miss-feature-rest">A P3 at the top of Overdue read as a bug. Caught by an outside review; fixed by flagging only P0.</p>
+        </div>
+
+        <table class="miss-table">
+          <caption class="look-h">Other misses</caption>
+          <thead>
+            <tr><th scope="col">What it did</th><th scope="col">Why it mattered</th><th scope="col">How I caught it</th><th scope="col">Fix</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Undo had a 6-second toast at the end of the tab order</th><td data-label="Why it mattered">Keyboard users couldn't reach it (WCAG 2.2.1)</td><td data-label="How I caught it">Checking its build report</td><td data-label="Fix">Unticking in Achieved today restores, with no time limit</td></tr>
+            <tr><th scope="row">Removed outlines and the surfaces with them</th><td data-label="Why it mattered">The list lost its structure</td><td data-label="How I caught it">By eye</td><td data-label="Fix">Group cards without borders</td></tr>
+            <tr><th scope="row">Left the wordmark floating</th><td data-label="Why it mattered">The brand and the date competed as titles</td><td data-label="How I caught it">By eye</td><td data-label="Fix">Brand and action on one row, date as the list title</td></tr>
+            <tr><th scope="row">Reported dividers at 1.31:1</th><td data-label="Why it mattered">Numbers I'd cite were wrong</td><td data-label="How I caught it">Asked it to measure</td><td data-label="Fix">Corrected to 1.43:1</td></tr>
+          </tbody>
+        </table>
+
+        <table class="miss-table is-two">
+          <caption class="look-h">Where I overruled the AI</caption>
+          <thead>
+            <tr><th scope="col">What it said</th><th scope="col">What I did</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">A review guessed contrast from a screenshot</th><td data-label="What I did">Measured at 5:1, kept</td></tr>
+            <tr><th scope="row">It misread a hiring manager as a candidate</th><td data-label="What I did">Kept, renamed titles so it couldn't be misread</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section aria-label="Open the app">
