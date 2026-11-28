@@ -20,6 +20,8 @@ by which promise breaks first.
 - Foundations come from the samyoungcreative.com portfolio and keep its names: `--paper`, `--ink`, `--mute`, `--rule`, `--sans`, `--mono`, `--r-sm` to `--r-xl`. Read that repo, never edit it.
 - Fixed type scale (`--fs-*`), not the portfolio's fluid sizes.
 - No hue. State is shown by contrast, weight and surface. The one exception is `--overdue`, used only for overdue and always next to a text label.
+- Show each fact once, at the highest level where it is true (group headers carry shared context, rows carry what differs).
+- Priority has two visual states: P0 emphasised, P1 to P3 plain; time left is the primary signal.
 
 ## Accessibility
 - Real button, input, select and checkbox elements, each with a label.

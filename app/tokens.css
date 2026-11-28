@@ -33,6 +33,10 @@
   --ink-2:        #1a1a1a;
   --mute:         #6f6f6c;   /* 5.0:1 on paper, 4.6:1 on paper-2: text safe */
   --rule:         #d8d8d3;   /* separators only, not control edges */
+
+  /* Quiet text (app): between ink and mute, 7.2:1 on paper.
+     Row line 2 uses it so the source (--mute) stays the lowest contrast. */
+  --quiet:        #575754;
   --dark:         #0e0e0e;
   --on-dark:      #f1f1ef;
   --on-dark-mute: #9a9a96;
@@ -55,6 +59,7 @@
   --fs-base: 14px;  /* rows, inputs */
   --fs-md:   16px;  /* wordmark */
   --fs-lg:   20px;  /* page title */
+  --fs-stat: 28px;  /* stat strip numerals, mono */
 
   --lh-tight: 1.2;
   --lh-ui:    1.4;  /* portfolio --lh-body-ui */
@@ -85,7 +90,9 @@
   --content: 760px;
   --gutter:  24px;
   --line:    1px;
-  --bar:     3px;   /* overdue row marker */
+  --time-col: 96px; /* fixed mono time column, lines up down the list */
+  --meta-gap: 16px; /* gap between meta items; the separator sits in it */
+  --jump-margin: 24px; /* space above a group heading after a stat jump */
 
   /* Controls (portfolio --ctl, --ctl-stroke) */
   --ctl:        44px;

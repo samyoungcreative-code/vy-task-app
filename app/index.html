@@ -29,7 +29,7 @@
   <main id="main" class="column">
     <div class="today-head">
       <h1 class="today-title"><span class="visually-hidden">Today, </span><span id="today-date"></span></h1>
-      <p class="summary" id="summary"></p>
+      <nav class="stats" id="stats" aria-label="Jump to a group"></nav>
     </div>
 
     <form class="add" id="add-form" autocomplete="off" aria-label="Add a task">
@@ -73,9 +73,9 @@
 
   <div class="toast" id="toast" hidden>
     <p class="toast-text" id="toast-text"></p>
-    <button class="toast-undo" type="button" id="toast-undo" aria-keyshortcuts="Control+Z Meta+Z">
+    <button class="toast-undo" type="button" id="toast-undo" aria-keyshortcuts="Control+Z">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
-      Undo
+      <span id="toast-undo-label">Undo (Ctrl+Z)</span>
     </button>
   </div>
 

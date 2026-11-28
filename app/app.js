@@ -94,7 +94,7 @@
     const s = span(Math.abs(diff));
     const words = `${s.n} ${UNIT_WORDS[s.u][s.n === 1 ? 0 : 1]}`;
     if (diff <= 0) {
-      return { overdue: true, key: -s.mins, short: `Overdue by ${s.n}${s.u}`, long: `Overdue by ${words}` };
+      return { overdue: true, key: -s.mins, short: `${s.n}${s.u} late`, long: `${words} late` };
     }
     return { overdue: false, key: s.mins, short: `${s.n}${s.u} left`, long: `${words} left` };
   };
@@ -220,56 +220,65 @@
   const el = {};
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const plural = (n, one, many) => (n === 1 ? one : many);
-  const SEP = '<span class="sep" aria-hidden="true">·</span><span class="visually-hidden">, </span>';
-
-  function rowHTML(task, now) {
+  /* Say it once: the group header carries what every row in it shares
+     (overdue state, the 5:30pm deadline); rows carry only what differs. */
+  function rowHTML(task, now, group) {
     const id = esc(task.id);
     const role = roleById(task.role);
     const done = Boolean(task.doneAt);
-    const time = done ? null : timeLeft(task, now);
+    const untimed = group === 'eod'; // the deadline lives in the End of day header
+    const time = done || untimed ? null : timeLeft(task, now);
     const classes = ['row'];
-    if (time && time.overdue) classes.push('row--overdue');
+    if (time && time.overdue) classes.push('row--late');
+    if (untimed) classes.push('row--untimed');
     if (done) classes.push('row--done');
     if (newRows.has(task.id)) classes.push('row--new');
 
+    // Line 2, in order: role, priority, promise, source (quietest).
+    // Separators are drawn in CSS; the hidden commas give screen readers pauses.
     const meta = [];
     if (role) {
-      meta.push(`<span class="badge badge--p${role.priority}"><span class="visually-hidden">Priority </span>P${role.priority}</span>`);
       meta.push(`<span class="meta-role">${esc(role.name)}</span>`);
+      const p0 = role.priority === 0 ? ' badge--p0' : '';
+      meta.push(`<span class="badge${p0}"><span class="visually-hidden">Priority </span>P${role.priority}</span>`);
     }
     if (task.promise) meta.push(`<span class="meta-promise">${esc(task.promise)}</span>`);
+    meta.push(`<span class="meta-source">${esc(SOURCES[task.source] || '')}</span>`);
+    const metaHTML = meta
+      .map((m, i) => (i ? m.replace('>', '><span class="visually-hidden">, </span>') : m))
+      .join('');
 
-    const timeHTML = done
-      ? `<span aria-hidden="true">Done ${clock(task.doneAt)}</span><span class="visually-hidden">Done at ${clock(task.doneAt)}</span>`
-      : `${time.overdue ? icon('alert', 'icon icon--sm') : ''}<span aria-hidden="true">${time.short}</span><span class="visually-hidden">${time.long}</span>`;
+    let timeHTML = '';
+    if (done) {
+      timeHTML = `<p class="row-time" id="time-${id}"><span aria-hidden="true">Done ${clock(task.doneAt)}</span><span class="visually-hidden">Done at ${clock(task.doneAt)}</span></p>`;
+    } else if (time) {
+      timeHTML = `<p class="row-time" id="time-${id}"><span aria-hidden="true">${time.short}</span><span class="visually-hidden">${time.long}</span></p>`;
+    }
+    const describedBy = untimed ? `deadline-eod meta-${id}` : `time-${id} meta-${id}`;
 
     return `
       <li class="${classes.join(' ')}" data-id="${id}">
         <input class="row-check" type="checkbox" id="cb-${id}" data-key="cb-${id}" data-id="${id}"
-               aria-describedby="time-${id} meta-${id} src-${id}"${done ? ' checked' : ''}>
-        <div class="row-body">
-          <label class="row-title" for="cb-${id}">${esc(task.title)}</label>
-          <p class="row-meta" id="meta-${id}">${meta.join(SEP)}</p>
-        </div>
-        <div class="row-side">
-          <p class="row-time" id="time-${id}">${timeHTML}</p>
-          <p class="row-source" id="src-${id}">${esc(SOURCES[task.source] || '')}</p>
-        </div>
+               aria-describedby="${describedBy}"${done ? ' checked' : ''}>
+        <label class="row-title" for="cb-${id}">${esc(task.title)}</label>
+        ${timeHTML}
+        <p class="row-meta" id="meta-${id}">${metaHTML}</p>
       </li>`;
   }
 
-  function groupHTML({ key, title, iconName, note, tasks, empty, now }) {
+  function groupHTML({ key, title, iconName, note, aside, tasks, empty, now }) {
     const rows = tasks.length
-      ? `<ul class="rows" role="list">${tasks.map((t) => rowHTML(t, now)).join('')}</ul>`
+      ? `<ul class="rows" role="list">${tasks.map((t) => rowHTML(t, now, key)).join('')}</ul>`
       : `<p class="group-empty">${empty}</p>`;
     return `
       <section class="group group--${key}" aria-labelledby="h-${key}">
         <div class="group-head">
-          <h2 class="group-title" id="h-${key}">
+          <h2 class="group-title" id="h-${key}" tabindex="-1">
             ${icon(iconName)}
             <span>${title}</span>
             <span class="group-count"><span class="visually-hidden">, </span>${tasks.length}<span class="visually-hidden"> ${plural(tasks.length, 'task', 'tasks')}</span></span>
           </h2>
+          ${aside ? `<p class="group-aside" id="deadline-${key}">${aside}</p>` : ''}
           ${note ? `<p class="group-note">${note}</p>` : ''}
         </div>
         ${rows}
@@ -285,50 +294,55 @@
             ${icon('chevron', 'icon done-chevron')}
             <span>Done today (${tasks.length})</span>
           </summary>
-          <ul class="rows" role="list">${tasks.map((t) => rowHTML(t, now)).join('')}</ul>
+          <ul class="rows" role="list">${tasks.map((t) => rowHTML(t, now, 'done')).join('')}</ul>
         </details>
       </section>`;
   }
 
-  function summaryHTML(g) {
-    const rejections = g.eod.length > 0 && g.eod.every((t) => t.rejection);
-    const parts = [
-      `${g.today.length} due today`,
-      `${g.overdue.length} overdue`,
-      rejections
-        ? `${g.eod.length} ${plural(g.eod.length, 'rejection', 'rejections')} for end of day`
-        : `${g.eod.length} for end of day`,
-    ];
-    return parts.map((p) => `<span>${p}</span>`).join(SEP);
+  /* Three equal blocks in list order; each jumps to its group. Overdue only
+     takes the accent and icon when there is something overdue. */
+  function statsHTML(g) {
+    const stat = (key, label, n) => {
+      const hot = key === 'overdue' && n > 0;
+      return `
+        <a class="stat${hot ? ' stat--hot' : ''}" href="#h-${key}" data-jump="h-${key}" data-key="stat-${key}">
+          <span class="stat-num">${n}</span>
+          <span class="stat-label">${hot ? icon('alert', 'icon icon--sm') : ''}${label}</span>
+        </a>`;
+    };
+    return stat('overdue', 'Overdue', g.overdue.length) +
+      stat('today', 'Due today', g.today.length) +
+      stat('eod', 'End of day', g.eod.length);
   }
 
-  function eodNote(now) {
+  /* "by 5:30pm · 6h left", live. After 5:30pm it points at tomorrow's cutoff. */
+  function eodDeadline(now) {
     const cutoff = nextCutoff(now);
     const day = cutoff >= endOfDay(now) ? ' tomorrow' : '';
     const left = span(cutoff - now);
-    return `Rejections, batched and sent together. <span class="mono">Due 5:30pm${day} · ${left.n}${left.u} left</span>`;
+    const words = `${left.n} ${UNIT_WORDS[left.u][left.n === 1 ? 0 : 1]}`;
+    return `<span aria-hidden="true">by 5:30pm${day} · ${left.n}${left.u} left</span><span class="visually-hidden">Due by 5:30pm${day}, ${words} left</span>`;
   }
 
   function render(opts = {}) {
     const now = Date.now();
     const active = document.activeElement;
-    const focusKey = opts.focusKey || (active && el.groups.contains(active) ? active.dataset.key : null);
+    const inList = active && (el.groups.contains(active) || el.stats.contains(active));
+    const focusKey = opts.focusKey || (inList ? active.dataset.key || active.id : null);
 
     for (const [id, expiry] of newRows) if (expiry <= now) newRows.delete(id);
 
     const g = grouped(now);
     el.date.textContent = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
-    el.summary.innerHTML = summaryHTML(g);
+    el.stats.innerHTML = statsHTML(g);
 
     el.groups.innerHTML = [
-      groupHTML({ key: 'overdue', title: 'Overdue', iconName: 'alert', now,
-        note: 'Promises already broken. Start here.', tasks: g.overdue,
+      groupHTML({ key: 'overdue', title: 'Overdue', iconName: 'alert', now, tasks: g.overdue,
         empty: 'Nothing overdue. Every promise is on time.' }),
-      groupHTML({ key: 'today', title: 'Due today', iconName: 'sun', now,
-        note: 'Ordered by which promise breaks first.', tasks: g.today,
+      groupHTML({ key: 'today', title: 'Due today', iconName: 'sun', now, tasks: g.today,
         empty: 'Nothing else due today.' }),
       groupHTML({ key: 'eod', title: 'End of day', iconName: 'moon', now,
-        note: eodNote(now), tasks: g.eod,
+        aside: eodDeadline(now), tasks: g.eod,
         empty: 'No rejections waiting.' }),
       g.upcoming.length
         ? groupHTML({ key: 'upcoming', title: 'Coming up', iconName: 'calendar', now,
@@ -341,9 +355,20 @@
     if (details) details.addEventListener('toggle', () => { doneOpen = details.open; });
 
     if (focusKey) {
-      const target = el.groups.querySelector(`[data-key="${CSS.escape(focusKey)}"]`) || document.getElementById(focusKey);
-      if (target) target.focus();
+      const target = document.querySelector(`[data-key="${CSS.escape(focusKey)}"]`) || document.getElementById(focusKey);
+      if (target) target.focus({ preventScroll: true });
     }
+  }
+
+  function jumpTo(event) {
+    const link = event.target.closest('a[data-jump]');
+    if (!link) return;
+    const heading = document.getElementById(link.dataset.jump);
+    if (!heading) return;
+    event.preventDefault();
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    heading.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+    heading.focus({ preventScroll: true });
   }
 
   /* ---------- Announcements and toast ---------- */
@@ -497,7 +522,8 @@
 
   function init() {
     el.date = document.getElementById('today-date');
-    el.summary = document.getElementById('summary');
+    el.stats = document.getElementById('stats');
+    el.undoLabel = document.getElementById('toast-undo-label');
     el.groups = document.getElementById('groups');
     el.form = document.getElementById('add-form');
     el.input = document.getElementById('add-input');
@@ -534,6 +560,13 @@
       else restore(box.dataset.id, 'Moved back');
     });
     el.undo.addEventListener('click', undo);
+    el.stats.addEventListener('click', jumpTo);
+
+    // Name the shortcut the way this keyboard labels it.
+    const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    const isMac = /mac|iphone|ipad/i.test(platform);
+    el.undoLabel.textContent = isMac ? 'Undo (Cmd+Z)' : 'Undo (Ctrl+Z)';
+    el.undo.setAttribute('aria-keyshortcuts', isMac ? 'Meta+Z' : 'Control+Z');
     // Keep the toast up while someone is reaching for Undo.
     el.toast.addEventListener('mouseenter', () => clearTimeout(toastTimer));
     el.toast.addEventListener('mouseleave', startToastTimer);
@@ -542,7 +575,9 @@
     document.addEventListener('keydown', (e) => {
       const isUndo = (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z';
       if (!isUndo || !lastDoneId) return;
-      if (e.target === el.input && el.input.value) return; // let the field undo its own typing
+      // Text fields and selects keep their native undo; the app never takes it there.
+      const t = e.target;
+      if (t.matches && t.matches('input:not([type="checkbox"]), textarea, select, [contenteditable="true"]')) return;
       e.preventDefault();
       undo();
     });

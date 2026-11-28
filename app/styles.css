@@ -112,13 +112,42 @@ main { padding-block: var(--s-8) var(--s-10); }
   letter-spacing: var(--tr-head);
   line-height: var(--lh-tight);
 }
-.summary {
-  margin-top: var(--s-2);
-  font-family: var(--mono);
-  font-size: var(--fs-xs);
-  color: var(--ink-2);
+/* Stat strip: three equal blocks, each a link to its group. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  margin-top: var(--s-4);
 }
-.sep { color: var(--mute); margin-inline: var(--s-2); }
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-3) var(--s-4);
+  background: var(--paper);
+  border: var(--line) solid var(--rule);
+  border-radius: var(--r-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+.stat:hover { border-color: var(--edge); }
+.stat-num {
+  font-family: var(--mono);
+  font-size: var(--fs-stat);
+  font-weight: var(--w-medium);
+  line-height: var(--lh-tight);
+}
+.stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  font-size: var(--fs-sm);
+  color: var(--quiet);
+}
+/* Only when something is overdue; the label text carries the meaning. */
+.stat--hot .stat-num,
+.stat--hot .stat-label { color: var(--overdue); }
+.stat--hot .stat-label { font-weight: var(--w-medium); }
 
 /* ---------- Add form ---------- */
 
@@ -177,7 +206,15 @@ main { padding-block: var(--s-8) var(--s-10); }
 
 .group { margin-bottom: var(--s-6); }
 
-.group-head { margin-bottom: var(--s-2); padding-inline: var(--s-1); }
+.group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--s-4);
+  margin-bottom: var(--s-2);
+  padding-inline: var(--s-1) var(--s-4);
+}
 .group-title {
   display: flex;
   align-items: center;
@@ -185,6 +222,14 @@ main { padding-block: var(--s-8) var(--s-10); }
   font-size: var(--fs-base);
   font-weight: var(--w-semibold);
   letter-spacing: var(--tr-head);
+  scroll-margin-top: var(--jump-margin);
+  border-radius: var(--r-sm);
+}
+.group-aside {
+  font-family: var(--mono);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  white-space: nowrap;
 }
 .group-count {
   font-family: var(--mono);
@@ -193,12 +238,12 @@ main { padding-block: var(--s-8) var(--s-10); }
   color: var(--mute);
 }
 .group-note {
+  flex-basis: 100%;
   margin-top: var(--s-1);
   padding-left: calc(var(--icon) + var(--s-2));
   font-size: var(--fs-sm);
   color: var(--mute);
 }
-.group-note .mono { margin-left: var(--s-2); color: var(--ink-2); }
 
 .group--overdue .group-title { color: var(--overdue); }
 .group--overdue .group-count { color: var(--overdue); }
@@ -217,11 +262,14 @@ main { padding-block: var(--s-8) var(--s-10); }
 
 /* ---------- Rows ---------- */
 
+/* Line 1: check, next action, time (fixed mono column).
+   Line 2: role, priority, promise, source. */
 .row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: start;
-  gap: var(--s-3);
+  grid-template-columns: auto minmax(0, 1fr) var(--time-col);
+  align-items: baseline;
+  column-gap: var(--s-3);
+  row-gap: var(--s-1);
   padding: var(--s-3) var(--s-4);
   border-top: var(--line) solid var(--rule);
 }
@@ -231,52 +279,66 @@ main { padding-block: var(--s-8) var(--s-10); }
 .row:hover { background: var(--card); }
 
 .row-check {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
   width: var(--check);
   height: var(--check);
-  margin: var(--s-1) 0 0;
+  margin: 0;
   accent-color: var(--ink);
   cursor: pointer;
 }
 
-.row-body { min-width: 0; }
 .row-title {
-  display: block;
+  grid-column: 2;
+  grid-row: 1;
   font-weight: var(--w-medium);
   cursor: pointer;
 }
-.row-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  margin-top: var(--s-1);
-  font-size: var(--fs-sm);
-  color: var(--mute);
-}
-.row-meta .sep { margin-inline: var(--s-2); }
-.meta-role { color: var(--ink-2); }
-
-.row-side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--s-1);
-  padding-top: var(--s-1);
-}
-.row-source { font-size: var(--fs-sm); color: var(--mute); white-space: nowrap; }
+.row--untimed .row-title { grid-column: 2 / -1; }
 
 .row-time {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-1);
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  text-align: right;
   font-family: var(--mono);
   font-size: var(--fs-xs);
   color: var(--ink-2);
   white-space: nowrap;
 }
 
-/* Overdue: the one hue, always with its text label and an icon. */
-.row--overdue { box-shadow: inset var(--bar) 0 0 var(--overdue); }
-.row--overdue .row-time { color: var(--overdue); font-weight: var(--w-medium); }
+/* Separators sit in the flex gap. The one before a line's first item
+   falls outside the box and is clipped, so no line ends or starts with a dot. */
+.row-meta {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--meta-gap);
+  row-gap: var(--s-1);
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  color: var(--quiet);
+}
+.row-meta > * { position: relative; }
+.row-meta > *::before {
+  content: "·" / "";
+  position: absolute;
+  left: calc(-1 * var(--meta-gap));
+  width: var(--meta-gap);
+  text-align: center;
+  color: var(--mute);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  font-weight: var(--w-regular);
+}
+.meta-source { color: var(--mute); } /* the quietest item */
+
+/* Late rows: accent on the time only. "late" is the text label;
+   the Overdue heading names the state for the whole group. */
+.row--late .row-time { color: var(--overdue); font-weight: var(--w-medium); }
 
 /* Done: quieter by contrast and a strike, never by colour alone. */
 .row--done .row-title { color: var(--mute); text-decoration: line-through; }
@@ -285,25 +347,21 @@ main { padding-block: var(--s-8) var(--s-10); }
 /* Just added or restored: a brief surface change, no motion. */
 .row--new { background: var(--paper-2); }
 
-/* Priority badge: P0 filled, P1 strong outline, P2 and P3 quiet outline. */
+/* Priority, two states: P0 filled; P1 to P3 plain quiet mono text.
+   The P number always carries the meaning. */
 .badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 var(--s-1);
-  border: var(--line) solid var(--edge);
-  border-radius: var(--s-1);
   font-family: var(--mono);
   font-size: var(--fs-xs);
   line-height: var(--lh-ui);
-  color: var(--mute);
+  color: var(--quiet);
 }
 .badge--p0 {
+  padding: 0 var(--s-1);
+  border-radius: var(--s-1);
   background: var(--ink);
-  border-color: var(--ink);
   color: var(--paper);
   font-weight: var(--w-medium);
 }
-.badge--p1 { border-color: var(--ink); color: var(--ink); }
 
 /* ---------- Done today ---------- */
 

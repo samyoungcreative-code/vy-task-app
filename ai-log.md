@@ -23,3 +23,13 @@ Goal: a working task app at /app/ that shows Vy one list of what's due, ordered 
 - Add by keyboard (text, role, when), tick to done with a 6 second Undo toast (also Ctrl or Cmd+Z), all announced in a polite live region.
 - localStorage persistence, seed data timed relative to first open, Reset demo data, and Simulate call ended adding a Granola assessment task.
 - Caught in testing: the source label wrapped onto a line starting with a stray dot, so it moved under the time; the role select was too wide. Tomorrow tasks had nowhere to go, so a "Coming up" group appears when needed.
+
+### Prompt 1.1, hierarchy pass
+
+Goal: review found the list too dense to scan, so each fact is now shown once and time left leads.
+
+- Header summary line replaced by three stat blocks (Overdue, Due today, End of day) that jump to and focus their group; Overdue only takes the accent when above zero.
+- Group headers carry shared context: Overdue state lives in its heading, End of day shows "by 5:30pm · 6h left" live. Rows are two lines with a fixed mono time column; overdue rows read "3h late", End of day rows have no time.
+- Priority has two states (P0 filled, P1 to P3 plain mono text). Meta separators are drawn in CSS so wrapped lines never end in a dot.
+- Undo has no time limit: unticking in Done today restores a row. The toast button reads "Undo (Cmd+Z)" or "Undo (Ctrl+Z)", and the shortcut never fires in text fields or selects.
+- Caught in review: repeated indicators on every row, priority encoded twice, a timed-only undo keyboard users could barely reach, wrapped lines ending in a stray dot.
