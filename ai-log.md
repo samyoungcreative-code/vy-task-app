@@ -70,3 +70,11 @@ Goal: a root page the reviewer opens first, reading like a case study from my po
 - index.html uses the portfolio's own stylesheet and General Sans, copied into /assets/ with the font paths fixed; no script.js (nothing on the page needs it) and nothing from the password gate.
 - Dark card hero with the title, tagline, outline, a Loom slot and "Open the app", then The problem, What I left out (a real table), The trade-off, Look and feel and Built with AI, using the portfolio's facts, section head, turn band, fact cards and call card.
 - A small assets/page.css adds only what the portfolio has no component for: the Loom frame, the table, card lists and a visible focus ring on the light pill in the dark hero.
+
+### Prompt 2.1, page elevation
+
+Goal: a lighter, more visual page that shows how tasks reach Kept and how I directed the AI.
+
+- New "How tasks arrive" section: a real table laid out as Event, Rule and Task columns joined by arrows, for the four Ashby and Granola rules.
+- Screenshots of the full app and an annotated row with four numbered callouts and a matching list; app colour swatches with contrast ratios and type specimens, copied from app/tokens.css.
+- Built with AI is now a five-step loop and a "What it got wrong, how I caught it" table; every section cut to three sentences or fewer, the drafted reasons replaced, and the phone hero's spare top padding removed.

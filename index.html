@@ -23,8 +23,7 @@
         <div class="hero-left hero-card">
           <h1 class="hero-headline">Kept: a task app for Vy</h1>
           <p class="hero-lede">Promises to candidates, in the order they break.</p>
-          <!-- TODO: check the three example promises in the outline. -->
-          <p class="hero-outline">Vy is the only in-house recruiter at Healthtech-1. Her work is promises: a reply by Friday, a decision after the final round, a write-up for the hiring manager. They live across four tools, and some slip. Kept puts them in one list for today, ordered by which promise breaks first, and closes each one with a tick.</p>
+          <p class="hero-outline">Vy is the only in-house recruiter at Healthtech-1, and her week runs on promises: a reply within 24 to 48 hours of speaking, an application reviewed within 1 to 2 weeks, a follow-up after about 3 days. They're spread across four tools, and some slip. Kept puts them in one list, ordered by which promise breaks first.</p>
           <a class="pill on-dark" href="app/">
             <span>Open the app</span>
             <svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -39,6 +38,10 @@
   </header>
 
   <main class="wrap skip-target" id="project" tabindex="-1">
+    <figure class="shot">
+      <img src="assets/img/app-full.jpg" width="2400" height="2736" alt="Kept on Saturday 28 November. Three overdue tasks show hours late in red, six tasks through the day show hours left, three rejections are batched under End of day with 4 hours left before 5:30pm, and Achieved today is collapsed with 2 done. A quiet demo strip runs across the top." />
+    </figure>
+
     <dl class="facts-v2">
       <div class="fact-v2"><dt>For</dt><dd>Vy, recruiter</dd></div>
       <div class="fact-v2"><dt>Brief</dt><dd>Product Designer take-home</dd></div>
@@ -50,36 +53,65 @@
       <div class="case-sect-head">
         <span class="label">The problem</span>
         <h2 id="problem-h">Two things she's measured on.</h2>
-        <p class="sect-lede">Vy measures herself on two things: every candidate hears back when she promised, and every decision can be explained to the hiring manager.</p>
+        <p class="sect-lede">Vy measures herself on two things: every candidate hears back when she promised, and every decision can be explained to the hiring manager. I built for dropped commitments first and post-call feedback second. Kept saves to the browser, so candidate data stays on her work laptop, as her constraints require.</p>
       </div>
-      <dl class="leader-facts">
-        <div><dt>First</dt><dd>Dropped commitments. Every promise to a candidate becomes a task with its deadline, and the list is ordered by which breaks first.</dd></div>
-        <div><dt>Second</dt><dd>Post-call feedback. When a call ends, the write-up the hiring manager is owed arrives as a task, naming the candidate.</dd></div>
-        <div><dt>Constraint</dt><dd>Kept saves to the browser, so candidate data stays on her work laptop, as her constraints require.</dd></div>
-      </dl>
+    </section>
+
+    <section aria-labelledby="arrive-h">
+      <div class="case-sect-head">
+        <span class="label">How tasks arrive</span>
+        <h2 id="arrive-h">Events become deadlines.</h2>
+        <p class="sect-lede">Each promise is a rule that turns an event in her tools into a deadline.</p>
+      </div>
+      <table class="flow-table">
+        <thead>
+          <tr><th scope="col">Event</th><th scope="col">Rule</th><th scope="col">Task in Kept</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><span class="flow-src">Ashby</span>Spoke to candidate</th>
+            <td><svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Reply within 48h</td>
+            <td><svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="flow-task">Reply to Maya Okafor</span></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="flow-src">Ashby</span>New application</th>
+            <td><svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Review within 2 weeks</td>
+            <td><svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="flow-task">Review application from Chen Wei</span></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="flow-src">Ashby</span>Stuck in stage</th>
+            <td><svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Rejection by 5:30pm</td>
+            <td><svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="flow-task">Send rejection to Felix Brandt</span></td>
+          </tr>
+          <tr>
+            <th scope="row"><span class="flow-src">Granola</span>Call ended</th>
+            <td><svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Assessment within 24h</td>
+            <td><svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span class="flow-task">Send assessment on Aisha Rahman</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="flow-note">Mocked in the demo; Simulate call ended runs the Granola rule. In production: Ashby's API and a Granola connector.</p>
     </section>
 
     <section aria-labelledby="out-h">
       <div class="case-sect-head">
         <span class="label">Scope</span>
         <h2 id="out-h">What I left out.</h2>
-        <p class="sect-lede">Each of these came up. None of them helps her keep today's promises, so each waits.</p>
+        <p class="sect-lede">Each of these came up, and none of them helps her keep today's promises.</p>
       </div>
       <table class="cut-table">
         <thead>
           <tr><th scope="col">Left out</th><th scope="col">Why</th></tr>
         </thead>
         <tbody>
-          <!-- TODO: check the reasons for the first five rows; they are drafted, not from your notes. -->
-          <tr><th scope="row">WhatsApp tracking</th><td>Chats live on her phone, which can't hold candidate data, and a fake integration would prove nothing.</td></tr>
-          <tr><th scope="row">Interview scheduling</th><td>Her existing tools already book interviews. Kept tracks what she owes once they're booked.</td></tr>
-          <tr><th scope="row">LinkedIn retyping</th><td>Real friction, but it's data entry, not a promise about to break.</td></tr>
-          <tr><th scope="row">A notes hub</th><td>Call notes already live in Granola. Kept carries the follow-up, not the notes.</td></tr>
-          <tr><th scope="row">A strong-yes flag</th><td>Useful to hiring managers, but it doesn't change what she owes a candidate today.</td></tr>
+          <tr><th scope="row">WhatsApp tracking</th><td>It's her personal account. Kept tracks the reply owed, whatever channel it goes out on.</td></tr>
+          <tr><th scope="row">Interview scheduling</th><td>Coordination across other people's calendars, not a broken promise to a candidate.</td></tr>
+          <tr><th scope="row">LinkedIn retyping</th><td>It costs time but doesn't break promises. The fix belongs in an Ashby integration.</td></tr>
+          <tr><th scope="row">A notes hub</th><td>Granola already holds the transcripts. Faster retrieval is its own project.</td></tr>
+          <tr><th scope="row">A strong-yes flag</th><td>Urgency already comes from the promise clock. A flag would add a second ranking system.</td></tr>
           <tr><th scope="row">A phone view</th><td>Her phone can't hold candidate data, and every task names a candidate. It would need a mode without names.</td></tr>
           <tr><th scope="row">Calendar sync and nudges</th><td>Calendar pop-ups are the only reminder she acts on, so a daily nudge to open Kept is the next step. For now it's a pinned tab.</td></tr>
-          <!-- TODO: check this reason. -->
-          <tr><th scope="row">Generic task features</th><td>Tags, projects, editing and subtasks make a to-do app. None of them helps her keep a promise.</td></tr>
+          <tr><th scope="row">Generic task features</th><td>She's never used a task app, so every extra feature is one more thing to learn.</td></tr>
         </tbody>
       </table>
     </section>
@@ -89,59 +121,90 @@
         <span class="label">The trade-off</span>
         <h2 class="turn-display" id="trade-h">Generated tasks, not typed ones.</h2>
         <div class="turn-foot">
-          <p class="turn-support">Her tasks already live in four tools. Typing them into a fifth makes things worse.</p>
+          <p class="turn-support">Her tasks already live in four tools, so typing them into a fifth makes things worse. Most arrive from her tools; manual add is for quick capture, so "Add task" is secondary.</p>
         </div>
       </div>
-      <dl class="leader-facts is-two">
-        <div><dt>Generated</dt><dd>Most tasks arrive from her tools, mocked here as Ashby and Granola, each with the promise behind it.</dd></div>
-        <div><dt>Manual</dt><dd>Add stays for quick capture, which is why "Add task" is a secondary action.</dd></div>
-      </dl>
     </section>
 
     <section aria-labelledby="look-h">
       <div class="case-sect-head">
         <span class="label">Look and feel</span>
         <h2 id="look-h">Calm, dense, no hue.</h2>
+        <p class="sect-lede">It shares my portfolio's foundations but is composed as a calm, dense product UI, with state shown by contrast, weight and surface and one accent, for overdue, always beside a text label. Named after her own measure: promises kept.</p>
       </div>
-      <div class="calls-grid is-one">
-        <article class="call-card">
-          <h3>Portfolio foundations, product composition.</h3>
-          <ul class="card-list">
-            <li>It shares General Sans, JetBrains Mono, the radius scale and the neutral surfaces with my portfolio, but it's composed as a calm, dense product UI.</li>
-            <li>No hue. State shows through contrast, weight and surface. One accent, for overdue only, always next to a text label.</li>
-            <li>Only P0 is flagged. Otherwise priority just breaks ties, and time left leads.</li>
-            <li>Ticking draws the check and strikes the title, and finished tasks collect under "Achieved today".</li>
-            <!-- TODO: check the line on the name. -->
-            <li>The name is Kept, as in a promise kept. The wordmark "kept." ends on a full stop, the way a promise closes.</li>
-          </ul>
-        </article>
+
+      <figure class="shot anatomy">
+        <img src="assets/img/app-rows.png" width="1728" height="594" loading="lazy" alt="Three overdue rows from Kept: Send rejection to Felix Brandt, 19h late; Reply to Maya Okafor, tagged P0, 3h late; Send assessment on Aisha Rahman, 1h late. The numbered parts are described in the list below." />
+        <span class="callout" style="--x: 83.5%; --y: 51%" aria-hidden="true">1</span>
+        <span class="callout" style="--x: 35.5%; --y: 51%" aria-hidden="true">2</span>
+        <span class="callout" style="--x: 9.4%; --y: 58.6%" aria-hidden="true">3</span>
+        <span class="callout" style="--x: 61%; --y: 58.6%" aria-hidden="true">4</span>
+      </figure>
+      <ol class="anatomy-list" aria-label="Parts of a row">
+        <li><span><b>Time column.</b> Time left or late, in mono, lined up down the list. It leads the sort.</span></li>
+        <li><span><b>P0 tag.</b> The only priority shown. Otherwise priority just breaks ties.</span></li>
+        <li><span><b>The promise leads line 2.</b> The most readable supporting text, so she sees what she said.</span></li>
+        <li><span><b>Source, quietest.</b> Where the task came from, at the lowest contrast on the row.</span></li>
+      </ol>
+
+      <h3 class="look-h">Colour, from app/tokens.css</h3>
+      <ul class="swatches" aria-label="Colour tokens">
+        <li class="swatch" style="--c: var(--kept-paper)"><div class="swatch-chip"></div><p class="swatch-text"><b>--paper</b><span>Card surface, ink 19.3:1</span></p></li>
+        <li class="swatch" style="--c: var(--kept-paper-2)"><div class="swatch-chip"></div><p class="swatch-text"><b>--paper-2</b><span>Page, ink 17.7:1</span></p></li>
+        <li class="swatch" style="--c: var(--kept-rule)"><div class="swatch-chip"></div><p class="swatch-text"><b>--rule</b><span>Hairlines, 1.4:1, decorative</span></p></li>
+        <li class="swatch" style="--c: var(--kept-edge)"><div class="swatch-chip"></div><p class="swatch-text"><b>--edge</b><span>Control edges, 3.5:1</span></p></li>
+        <li class="swatch" style="--c: var(--kept-mute)"><div class="swatch-chip"></div><p class="swatch-text"><b>--mute</b><span>Source, 5.0:1</span></p></li>
+        <li class="swatch" style="--c: var(--kept-quiet)"><div class="swatch-chip"></div><p class="swatch-text"><b>--quiet</b><span>Meta line, 7.3:1</span></p></li>
+        <li class="swatch" style="--c: var(--kept-ink-2)"><div class="swatch-chip"></div><p class="swatch-text"><b>--ink-2</b><span>Promise, 17.4:1</span></p></li>
+        <li class="swatch" style="--c: var(--kept-ink)"><div class="swatch-chip"></div><p class="swatch-text"><b>--ink</b><span>Titles, 19.3:1</span></p></li>
+        <li class="swatch is-accent" style="--c: var(--kept-overdue)"><div class="swatch-chip"></div><p class="swatch-text"><b>--overdue</b><span>Overdue, 6.6:1</span></p></li>
+      </ul>
+
+      <h3 class="look-h">Type</h3>
+      <div class="specimens">
+        <div class="specimen">
+          <p class="specimen-name">General Sans</p>
+          <p class="specimen-big" aria-hidden="true">Aa</p>
+          <p class="specimen-row"><span>400</span> Promised a reply within 48h</p>
+          <p class="specimen-row" style="font-weight: 500"><span>500</span> Reply to Maya Okafor</p>
+          <p class="specimen-row" style="font-weight: 600"><span>600</span> Through the day</p>
+        </div>
+        <div class="specimen is-mono">
+          <p class="specimen-name">JetBrains Mono</p>
+          <p class="specimen-big" aria-hidden="true">3h late</p>
+          <p class="specimen-row"><span>Times</span> 2h left · 18h late</p>
+          <p class="specimen-row"><span>Counts</span> Overdue 3</p>
+          <p class="specimen-row"><span>Tag</span> P0</p>
+        </div>
       </div>
     </section>
 
     <section aria-labelledby="ai-h">
       <div class="case-sect-head">
         <span class="label">Built with AI</span>
-        <h2 id="ai-h">How I worked.</h2>
-        <p class="sect-lede">About 4 hours across 2 sessions.</p>
+        <h2 id="ai-h">How I directed the AI.</h2>
+        <p class="sect-lede">About 4 hours across 2 sessions, in a loop I ran for every change.</p>
       </div>
-      <dl class="leader-facts">
-        <div><dt>Think</dt><dd>I worked out the problem, the scope and the trade-offs in Claude before building anything.</dd></div>
-        <div><dt>Build</dt><dd>Claude Code built from structured prompts: the goal, the changes, the constraints and what done looks like.</dd></div>
-        <div><dt>Review</dt><dd>I checked each report against the plan, then wrote the next prompt from what I found.</dd></div>
-      </dl>
-      <div class="calls-grid is-one">
-        <article class="call-card">
-          <h3>What it got wrong.</h3>
-          <ul class="card-list">
-            <li><b>Stray dots.</b> A wrapped meta line started with a separator dot. Separators moved into CSS, where a wrapped line never shows one.</li>
-            <li><b>Said twice.</b> Rows repeated what their group heading already said, and priority was shown two ways. Each fact now appears once.</li>
-            <li><b>Undo out of reach.</b> Undo lived only in a 6 second toast, hard to reach by keyboard. Unticking in Achieved today now restores a task too.</li>
-            <li><b>A hidden target.</b> The skip link pointed at an input that had moved behind the add panel. It now goes to the list.</li>
-            <li><b>A false sort key.</b> A leading priority column read as the sort order, so a P3 at the top of Overdue looked like a bug. Only P0 is shown now.</li>
-            <li><b>Lost surfaces.</b> Removing the outlines also removed the cards, and the list lost definition. The cards came back without borders.</li>
-          </ul>
-        </article>
-      </div>
+      <ol class="loop" aria-label="The working loop">
+        <li><h3>Plan in Claude</h3><p>A Project holding the brief, the plan and every prompt.</p></li>
+        <li><h3>Structured prompts</h3><p>From my own handoff skill: context, goal, verify first, stop and ask, done when.</p></li>
+        <li><h3>Claude Code builds</h3><p>It builds, tests in the browser and reports back.</p></li>
+        <li><h3>I check the report</h3><p>Each report against the plan, and the app by eye.</p></li>
+        <li><h3>Fix prompt</h3><p>What I found becomes the next prompt.</p><span class="loop-back"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.5v4h4"/></svg>Back to step 3</span></li>
+      </ol>
+      <table class="cut-table is-wide-head">
+        <caption class="look-h">What it got wrong, how I caught it</caption>
+        <thead>
+          <tr><th scope="col">What it got wrong</th><th scope="col">How I caught it</th></tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">The priority column read as the sort key</th><td>An outside review session</td></tr>
+          <tr><th scope="row">Undo had a time limit keyboard users couldn't reach</th><td>Checking the build report</td></tr>
+          <tr><th scope="row">Removing outlines also removed the surfaces</th><td>By eye</td></tr>
+          <tr><th scope="row">The wordmark floated above the page</th><td>By eye</td></tr>
+        </tbody>
+      </table>
+      <p class="overrule"><b>Where I overruled the AI:</b> a review guessed contrast from a screenshot (I measured 5:1) and misread a hiring manager as a candidate.</p>
     </section>
 
     <section aria-label="Open the app">
