@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kept</title>
+  <meta name="description" content="Kept: one list of what Vy owes candidates today, ordered by which promise breaks first.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#add-input">Skip to add a task</a>
+
+  <header class="masthead">
+    <div class="column masthead-inner">
+      <p class="wordmark">
+        <span>kept</span>
+        <svg class="wordmark-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>
+      </p>
+      <p class="masthead-note">Promises to candidates, in the order they break</p>
+    </div>
+  </header>
+
+  <main id="main" class="column">
+    <div class="today-head">
+      <h1 class="today-title"><span class="visually-hidden">Today, </span><span id="today-date"></span></h1>
+      <p class="summary" id="summary"></p>
+    </div>
+
+    <form class="add" id="add-form" autocomplete="off" aria-label="Add a task">
+      <label class="visually-hidden" for="add-input">New task</label>
+      <input class="add-input" id="add-input" name="title" type="text"
+             placeholder="Add a task, for example: Reply to Maya about the offer"
+             aria-describedby="add-hint" maxlength="140">
+      <div class="add-field">
+        <label class="add-label" for="add-role">Role</label>
+        <select class="add-select" id="add-role" name="role">
+          <option value="">No role</option>
+        </select>
+      </div>
+      <div class="add-field">
+        <label class="add-label" for="add-when">When</label>
+        <select class="add-select" id="add-when" name="when">
+          <option value="today" selected>Today</option>
+          <option value="eod">End of day</option>
+          <option value="tomorrow">Tomorrow</option>
+        </select>
+      </div>
+      <button class="add-button" type="submit">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        Add
+      </button>
+      <p class="visually-hidden" id="add-hint">Press Enter to add.</p>
+    </form>
+
+    <div id="groups"></div>
+  </main>
+
+  <footer class="footer">
+    <div class="column footer-inner">
+      <p class="footer-note">Demo data is invented. Everything is saved in this browser only.<span id="storage-note"></span></p>
+      <div class="footer-actions">
+        <button class="link-button" type="button" id="simulate">Simulate call ended</button>
+        <button class="link-button" type="button" id="reset">Reset demo data</button>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" hidden>
+    <p class="toast-text" id="toast-text"></p>
+    <button class="toast-undo" type="button" id="toast-undo" aria-keyshortcuts="Control+Z Meta+Z">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+      Undo
+    </button>
+  </div>
+
+  <div class="visually-hidden" id="announcer" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

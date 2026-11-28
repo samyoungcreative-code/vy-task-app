@@ -1,0 +1,112 @@
+/* Kept tokens.
+   Foundations are copied from the samyoungcreative.com portfolio (style.css :root),
+   keeping its names and values. App-only tokens are marked "app". */
+
+@font-face {
+  font-family: 'General Sans';
+  src: url('fonts/GeneralSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'General Sans';
+  src: url('fonts/GeneralSans-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'General Sans';
+  src: url('fonts/GeneralSans-Semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Neutrals (portfolio) */
+  --paper:        #ffffff;
+  --paper-2:      #f5f5f3;
+  --card:         #fafaf8;
+  --ink:          #0e0e0e;
+  --ink-2:        #1a1a1a;
+  --mute:         #6f6f6c;   /* 5.0:1 on paper, 4.6:1 on paper-2: text safe */
+  --rule:         #d8d8d3;   /* separators only, not control edges */
+  --dark:         #0e0e0e;
+  --on-dark:      #f1f1ef;
+  --on-dark-mute: #9a9a96;
+
+  /* Control edges (app): 3.4:1 on paper, 3.2:1 on paper-2 */
+  --edge:         #8a8a86;
+
+  /* The only hue (app). Overdue only, always with a text label.
+     6.6:1 on paper, 6.0:1 on paper-2 */
+  --overdue:      #b42318;
+
+  /* Type families (portfolio) */
+  --sans: 'General Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Fixed type scale (app). The portfolio's fluid clamp() sizes suit a
+     marketing page; a dense app wants steady sizes. */
+  --fs-xs:   12px;  /* mono meta: times, counts */
+  --fs-sm:   13px;  /* meta line, labels */
+  --fs-base: 14px;  /* rows, inputs */
+  --fs-md:   16px;  /* wordmark */
+  --fs-lg:   20px;  /* page title */
+
+  --lh-tight: 1.2;
+  --lh-ui:    1.4;  /* portfolio --lh-body-ui */
+  --tr-head:  -0.01em;
+  --tr-label: 0.08em; /* portfolio --tr-label */
+
+  --w-regular:  400;
+  --w-medium:   500;
+  --w-semibold: 600;
+
+  /* Radius (portfolio) */
+  --r-sm: 7px;
+  --r:    16px;
+  --r-lg: 22px;
+  --r-xl: 29px;
+
+  /* Spacing (app), 4px steps */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+
+  /* Layout (app) */
+  --content: 760px;
+  --gutter:  24px;
+  --line:    1px;
+  --bar:     3px;   /* overdue row marker */
+
+  /* Controls (portfolio --ctl, --ctl-stroke) */
+  --ctl:        44px;
+  --ctl-sm:     32px;   /* app: dense inputs and buttons */
+  --select-w:   136px;  /* app: add-form selects */
+  --turn:       90deg;  /* app: open disclosure chevron */
+  --ctl-stroke: 1.75;   /* Lucide stroke, also the wordmark check */
+  --icon:       16px;
+  --icon-sm:    14px;
+  --check:      18px;   /* checkbox size */
+
+  /* Focus (app) */
+  --focus-w:      2px;
+  --focus-offset: 2px;
+
+  /* Motion (portfolio) */
+  --ease:     cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur:      180ms;
+  --toast-shift: 8px;
+
+  /* Elevation (app) */
+  --shadow-toast: 0 6px 24px rgb(14 14 14 / 0.18);
+}

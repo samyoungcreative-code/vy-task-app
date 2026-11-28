@@ -1,0 +1,558 @@
+/* Kept: one list of what Vy owes candidates, ordered by which promise breaks first.
+   Vanilla JS, no build step. State lives in localStorage under STORAGE_KEY.
+   All names and data are invented. */
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'kept.v1';
+  const MIN = 60 * 1000;
+  const HOUR = 60 * MIN;
+  const DAY = 24 * HOUR;
+  const EOD_HOUR = 17;
+  const EOD_MINUTE = 30;
+  const TOAST_MS = 6000;
+  const NEW_ROW_MS = 2500;
+  const TICK_MS = 30 * 1000;
+
+  /* Invented roles and candidates. Hiring managers are invented too. */
+  const ROLES = [
+    { id: 'sbe', name: 'Senior Backend Engineer', priority: 0, manager: 'Tomás Reyes' },
+    { id: 'ae',  name: 'Account Executive',       priority: 1, manager: 'Hannah Lindqvist' },
+    { id: 'pd',  name: 'Product Designer',        priority: 1, manager: 'Imani Clarke' },
+    { id: 'ops', name: 'Operations Lead',         priority: 2, manager: 'Dev Mistry' },
+    { id: 'sdr', name: 'Sales Development Rep',   priority: 3, manager: 'Laura Brennan' },
+  ];
+
+  const CANDIDATES = [
+    { name: 'Maya Okafor', role: 'sbe' },
+    { name: 'Leo Marchetti', role: 'sbe' },
+    { name: 'Priya Nair', role: 'sbe' },
+    { name: 'Jonas Berg', role: 'ae' },
+    { name: 'Ben Hartley', role: 'ae' },
+    { name: 'Aisha Rahman', role: 'pd' },
+    { name: 'Rosa Delgado', role: 'pd' },
+    { name: 'Chen Wei', role: 'ops' },
+    { name: 'Nadia Sokolova', role: 'ops' },
+    { name: 'Felix Brandt', role: 'sdr' },
+    { name: 'Grace Owusu', role: 'sdr' },
+  ];
+
+  const SOURCES = { ashby: 'from Ashby', granola: 'from Granola', you: 'added by you' };
+
+  /* Inline Lucide icons (stroke set in CSS from --ctl-stroke). */
+  const ICONS = {
+    alert: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+    moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+    calendar: '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+    chevron: '<path d="m9 18 6-6-6-6"/>',
+  };
+  const icon = (name, cls = 'icon') =>
+    `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`;
+
+  /* ---------- Time helpers ---------- */
+
+  const endOfDay = (t) => { const d = new Date(t); d.setHours(24, 0, 0, 0); return d.getTime(); };
+  const startOfDay = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  /* The next 5:30pm rejection cutoff: today if it has not passed, else tomorrow. */
+  const nextCutoff = (t) => {
+    const d = new Date(t);
+    d.setHours(EOD_HOUR, EOD_MINUTE, 0, 0);
+    if (d.getTime() <= t) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  };
+  const prevCutoff = (t) => { const d = new Date(nextCutoff(t)); d.setDate(d.getDate() - 1); return d.getTime(); };
+  const tomorrowCutoff = (t) => {
+    const d = new Date(t);
+    d.setDate(d.getDate() + 1);
+    d.setHours(EOD_HOUR, EOD_MINUTE, 0, 0);
+    return d.getTime();
+  };
+
+  const clock = (t) => {
+    const d = new Date(t);
+    const h = d.getHours();
+    const m = String(d.getMinutes()).padStart(2, '0');
+    return `${h % 12 || 12}:${m}${h < 12 ? 'am' : 'pm'}`;
+  };
+
+  const UNIT_WORDS = { m: ['minute', 'minutes'], h: ['hour', 'hours'], d: ['day', 'days'] };
+
+  /* Floors a duration to the unit shown on screen. `mins` is the shown value in
+     minutes, used as the sort key so rows that read the same sort by priority. */
+  const span = (ms) => {
+    const m = Math.max(1, Math.floor(ms / MIN));
+    if (m < 60) return { n: m, u: 'm', mins: m };
+    const h = Math.floor(m / 60);
+    if (h < 48) return { n: h, u: 'h', mins: h * 60 };
+    const d = Math.floor(h / 24);
+    return { n: d, u: 'd', mins: d * 1440 };
+  };
+
+  const timeLeft = (task, now) => {
+    const diff = task.due - now;
+    const s = span(Math.abs(diff));
+    const words = `${s.n} ${UNIT_WORDS[s.u][s.n === 1 ? 0 : 1]}`;
+    if (diff <= 0) {
+      return { overdue: true, key: -s.mins, short: `Overdue by ${s.n}${s.u}`, long: `Overdue by ${words}` };
+    }
+    return { overdue: false, key: s.mins, short: `${s.n}${s.u} left`, long: `${words} left` };
+  };
+
+  /* ---------- State ---------- */
+
+  let storageOK = true;
+  let state = null;
+  let lastDoneId = null;
+  let toastTimer = null;
+  let doneOpen = false;
+  const newRows = new Map(); // id -> expiry time
+
+  const roleById = (id) => state.roles.find((r) => r.id === id) || null;
+  const taskById = (id) => state.tasks.find((t) => t.id === id) || null;
+  const priorityOf = (task) => { const r = roleById(task.role); return r ? r.priority : 9; };
+  const uid = () => `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+
+  function seed(now) {
+    const untilMidnight = endOfDay(now) - now;
+    /* Due later today: the wanted offset, squeezed before midnight if the demo
+       is opened late, so these always land in "Due today". */
+    const later = (mins, share) => now + Math.max(5 * MIN, Math.min(mins * MIN, untilMidnight * share));
+    const eod = nextCutoff(now);
+    const doneEarlier = (mins) => Math.max(startOfDay(now), now - mins * MIN);
+    let n = 0;
+    const t = (o) => ({ id: `s${++n}`, kind: 'task', rejection: false, candidate: null, createdAt: now, doneAt: null, ...o });
+    const owed = (name) => `Write-up owed 24h after call with ${name}`;
+
+    return {
+      version: 1,
+      seededAt: now,
+      roles: ROLES.map((r) => ({ ...r })),
+      tasks: [
+        // Overdue
+        t({ title: 'Reply to Maya Okafor', role: 'sbe', candidate: 'Maya Okafor', promise: 'Promised a reply within 48h', due: now - 3 * HOUR - 10 * MIN, source: 'ashby' }),
+        t({ title: 'Send assessment to Imani Clarke', role: 'pd', candidate: 'Aisha Rahman', promise: owed('Aisha Rahman'), due: now - 70 * MIN, source: 'granola' }),
+        t({ title: 'Send rejection to Felix Brandt', role: 'sdr', kind: 'eod', rejection: true, candidate: 'Felix Brandt', promise: 'Promised an answer by 5:30pm', due: prevCutoff(now), source: 'ashby' }),
+        // Due today
+        t({ title: 'Follow up with Jonas Berg', role: 'ae', candidate: 'Jonas Berg', promise: 'No reply in 3 days, follow-up promised', due: later(130, 0.3), source: 'ashby' }),
+        t({ title: 'Reply to Leo Marchetti', role: 'sbe', candidate: 'Leo Marchetti', promise: 'Promised a reply within 24h', due: later(150, 0.35), source: 'granola' }),
+        t({ title: 'Send assessment to Tomás Reyes', role: 'sbe', candidate: 'Priya Nair', promise: owed('Priya Nair'), due: later(250, 0.5), source: 'granola' }),
+        t({ title: 'Review application from Chen Wei', role: 'ops', candidate: 'Chen Wei', promise: 'Application review promised within 2 weeks', due: later(320, 0.65), source: 'ashby' }),
+        t({ title: 'Reply to Rosa Delgado', role: 'pd', candidate: 'Rosa Delgado', promise: 'Promised a reply within 48h', due: later(430, 0.8), source: 'ashby' }),
+        t({ title: 'Call Ola Adeyemi about notice period', role: 'ae', promise: 'Set for today', due: endOfDay(now) - MIN, source: 'you' }),
+        // End of day
+        t({ title: 'Send rejection to Ben Hartley', role: 'ae', kind: 'eod', rejection: true, candidate: 'Ben Hartley', promise: 'Rejection promised today', due: eod, source: 'ashby' }),
+        t({ title: 'Send rejection to Nadia Sokolova', role: 'ops', kind: 'eod', rejection: true, candidate: 'Nadia Sokolova', promise: 'Rejection promised today', due: eod, source: 'ashby' }),
+        t({ title: 'Send rejection to Grace Owusu', role: 'sdr', kind: 'eod', rejection: true, candidate: 'Grace Owusu', promise: 'Rejection promised today', due: eod, source: 'ashby' }),
+        // Done earlier today
+        t({ title: 'Send rejection to Omar Haddad', role: 'sdr', kind: 'eod', rejection: true, promise: 'Rejection promised today', due: eod, source: 'ashby', doneAt: doneEarlier(95) }),
+        t({ title: 'Review application from Elif Demir', role: 'pd', promise: 'Application review promised within 2 weeks', due: later(200, 0.4), source: 'ashby', doneAt: doneEarlier(40) }),
+      ],
+    };
+  }
+
+  function load() {
+    try {
+      const probe = '__kept_probe__';
+      localStorage.setItem(probe, probe);
+      localStorage.removeItem(probe);
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (data && data.version === 1 && Array.isArray(data.tasks) && Array.isArray(data.roles)) return data;
+    } catch (err) {
+      storageOK = false;
+    }
+    return null;
+  }
+
+  function save() {
+    if (!storageOK) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      storageOK = false;
+      showStorageNote();
+    }
+  }
+
+  /* Done tasks older than a week are not shown anywhere, so drop them. */
+  function prune(now) {
+    const cutoff = startOfDay(now) - 7 * DAY;
+    state.tasks = state.tasks.filter((t) => !t.doneAt || t.doneAt >= cutoff);
+  }
+
+  /* ---------- Grouping and sorting ---------- */
+
+  function groupOf(task, now) {
+    if (task.doneAt) return task.doneAt >= startOfDay(now) ? 'done' : null;
+    if (task.due <= now) return 'overdue';
+    if (task.kind === 'eod') return 'eod';
+    if (task.due < endOfDay(now)) return 'today';
+    return 'upcoming';
+  }
+
+  function byPromise(now) {
+    return (a, b) =>
+      timeLeft(a, now).key - timeLeft(b, now).key ||
+      priorityOf(a) - priorityOf(b) ||
+      a.due - b.due ||
+      a.createdAt - b.createdAt;
+  }
+
+  function grouped(now) {
+    const g = { overdue: [], today: [], eod: [], upcoming: [], done: [] };
+    for (const task of state.tasks) {
+      const key = groupOf(task, now);
+      if (key) g[key].push(task);
+    }
+    const sort = byPromise(now);
+    g.overdue.sort(sort);
+    g.today.sort(sort);
+    g.eod.sort(sort);
+    g.upcoming.sort(sort);
+    g.done.sort((a, b) => b.doneAt - a.doneAt);
+    return g;
+  }
+
+  /* ---------- Rendering ---------- */
+
+  const el = {};
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const plural = (n, one, many) => (n === 1 ? one : many);
+  const SEP = '<span class="sep" aria-hidden="true">·</span><span class="visually-hidden">, </span>';
+
+  function rowHTML(task, now) {
+    const id = esc(task.id);
+    const role = roleById(task.role);
+    const done = Boolean(task.doneAt);
+    const time = done ? null : timeLeft(task, now);
+    const classes = ['row'];
+    if (time && time.overdue) classes.push('row--overdue');
+    if (done) classes.push('row--done');
+    if (newRows.has(task.id)) classes.push('row--new');
+
+    const meta = [];
+    if (role) {
+      meta.push(`<span class="badge badge--p${role.priority}"><span class="visually-hidden">Priority </span>P${role.priority}</span>`);
+      meta.push(`<span class="meta-role">${esc(role.name)}</span>`);
+    }
+    if (task.promise) meta.push(`<span class="meta-promise">${esc(task.promise)}</span>`);
+
+    const timeHTML = done
+      ? `<span aria-hidden="true">Done ${clock(task.doneAt)}</span><span class="visually-hidden">Done at ${clock(task.doneAt)}</span>`
+      : `${time.overdue ? icon('alert', 'icon icon--sm') : ''}<span aria-hidden="true">${time.short}</span><span class="visually-hidden">${time.long}</span>`;
+
+    return `
+      <li class="${classes.join(' ')}" data-id="${id}">
+        <input class="row-check" type="checkbox" id="cb-${id}" data-key="cb-${id}" data-id="${id}"
+               aria-describedby="time-${id} meta-${id} src-${id}"${done ? ' checked' : ''}>
+        <div class="row-body">
+          <label class="row-title" for="cb-${id}">${esc(task.title)}</label>
+          <p class="row-meta" id="meta-${id}">${meta.join(SEP)}</p>
+        </div>
+        <div class="row-side">
+          <p class="row-time" id="time-${id}">${timeHTML}</p>
+          <p class="row-source" id="src-${id}">${esc(SOURCES[task.source] || '')}</p>
+        </div>
+      </li>`;
+  }
+
+  function groupHTML({ key, title, iconName, note, tasks, empty, now }) {
+    const rows = tasks.length
+      ? `<ul class="rows" role="list">${tasks.map((t) => rowHTML(t, now)).join('')}</ul>`
+      : `<p class="group-empty">${empty}</p>`;
+    return `
+      <section class="group group--${key}" aria-labelledby="h-${key}">
+        <div class="group-head">
+          <h2 class="group-title" id="h-${key}">
+            ${icon(iconName)}
+            <span>${title}</span>
+            <span class="group-count"><span class="visually-hidden">, </span>${tasks.length}<span class="visually-hidden"> ${plural(tasks.length, 'task', 'tasks')}</span></span>
+          </h2>
+          ${note ? `<p class="group-note">${note}</p>` : ''}
+        </div>
+        ${rows}
+      </section>`;
+  }
+
+  function doneHTML(tasks, now) {
+    if (!tasks.length) return '';
+    return `
+      <section class="group group--done" aria-label="Done today">
+        <details class="done" id="done-details"${doneOpen ? ' open' : ''}>
+          <summary class="done-summary" data-key="done-summary">
+            ${icon('chevron', 'icon done-chevron')}
+            <span>Done today (${tasks.length})</span>
+          </summary>
+          <ul class="rows" role="list">${tasks.map((t) => rowHTML(t, now)).join('')}</ul>
+        </details>
+      </section>`;
+  }
+
+  function summaryHTML(g) {
+    const rejections = g.eod.length > 0 && g.eod.every((t) => t.rejection);
+    const parts = [
+      `${g.today.length} due today`,
+      `${g.overdue.length} overdue`,
+      rejections
+        ? `${g.eod.length} ${plural(g.eod.length, 'rejection', 'rejections')} for end of day`
+        : `${g.eod.length} for end of day`,
+    ];
+    return parts.map((p) => `<span>${p}</span>`).join(SEP);
+  }
+
+  function eodNote(now) {
+    const cutoff = nextCutoff(now);
+    const day = cutoff >= endOfDay(now) ? ' tomorrow' : '';
+    const left = span(cutoff - now);
+    return `Rejections, batched and sent together. <span class="mono">Due 5:30pm${day} · ${left.n}${left.u} left</span>`;
+  }
+
+  function render(opts = {}) {
+    const now = Date.now();
+    const active = document.activeElement;
+    const focusKey = opts.focusKey || (active && el.groups.contains(active) ? active.dataset.key : null);
+
+    for (const [id, expiry] of newRows) if (expiry <= now) newRows.delete(id);
+
+    const g = grouped(now);
+    el.date.textContent = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(now);
+    el.summary.innerHTML = summaryHTML(g);
+
+    el.groups.innerHTML = [
+      groupHTML({ key: 'overdue', title: 'Overdue', iconName: 'alert', now,
+        note: 'Promises already broken. Start here.', tasks: g.overdue,
+        empty: 'Nothing overdue. Every promise is on time.' }),
+      groupHTML({ key: 'today', title: 'Due today', iconName: 'sun', now,
+        note: 'Ordered by which promise breaks first.', tasks: g.today,
+        empty: 'Nothing else due today.' }),
+      groupHTML({ key: 'eod', title: 'End of day', iconName: 'moon', now,
+        note: eodNote(now), tasks: g.eod,
+        empty: 'No rejections waiting.' }),
+      g.upcoming.length
+        ? groupHTML({ key: 'upcoming', title: 'Coming up', iconName: 'calendar', now,
+            note: 'Due after today.', tasks: g.upcoming, empty: '' })
+        : '',
+      doneHTML(g.done, now),
+    ].join('');
+
+    const details = el.groups.querySelector('#done-details');
+    if (details) details.addEventListener('toggle', () => { doneOpen = details.open; });
+
+    if (focusKey) {
+      const target = el.groups.querySelector(`[data-key="${CSS.escape(focusKey)}"]`) || document.getElementById(focusKey);
+      if (target) target.focus();
+    }
+  }
+
+  /* ---------- Announcements and toast ---------- */
+
+  function announce(text) {
+    el.announcer.textContent = '';
+    // A fresh text node after a beat makes repeated messages announce again.
+    setTimeout(() => { el.announcer.textContent = text; }, 60);
+  }
+
+  function startToastTimer() {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, TOAST_MS);
+  }
+
+  function showToast(text) {
+    el.toastText.textContent = text;
+    el.toast.hidden = false;
+    requestAnimationFrame(() => el.toast.classList.add('is-visible'));
+    startToastTimer();
+  }
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    if (el.toast.contains(document.activeElement)) el.input.focus();
+    el.toast.classList.remove('is-visible');
+    el.toast.hidden = true;
+    lastDoneId = null;
+  }
+
+  function showStorageNote() {
+    el.footerNote.textContent = 'Demo data is invented. Storage is blocked in this browser, so changes last until the tab closes.';
+  }
+
+  /* ---------- Actions ---------- */
+
+  function markDone(id) {
+    const task = taskById(id);
+    if (!task) return;
+    const open = [...el.groups.querySelectorAll('.row:not(.row--done) .row-check')];
+    const i = open.findIndex((c) => c.dataset.id === id);
+    const next = open[i + 1] || open[i - 1];
+    task.doneAt = Date.now();
+    save();
+    lastDoneId = id;
+    render({ focusKey: next ? next.dataset.key : 'add-input' });
+    showToast('Marked done');
+    announce(`Marked done: ${task.title}. Undo is available for 6 seconds.`);
+  }
+
+  function restore(id, message) {
+    const task = taskById(id);
+    if (!task) return;
+    task.doneAt = null;
+    save();
+    newRows.set(id, Date.now() + NEW_ROW_MS);
+    render({ focusKey: `cb-${id}` });
+    setTimeout(render, NEW_ROW_MS + 50);
+    announce(`${message}: ${task.title}`);
+  }
+
+  function undo() {
+    if (!lastDoneId) return;
+    const id = lastDoneId;
+    hideToast();
+    restore(id, 'Restored');
+  }
+
+  function addTask(event) {
+    event.preventDefault();
+    const title = el.input.value.trim().replace(/\s+/g, ' ');
+    if (!title) {
+      announce('Type a task first.');
+      el.input.focus();
+      return;
+    }
+    const now = Date.now();
+    const when = el.when.value;
+    const task = {
+      id: uid(),
+      title,
+      role: el.role.value || null,
+      kind: 'task',
+      rejection: /reject/i.test(title),
+      candidate: null,
+      source: 'you',
+      createdAt: now,
+      doneAt: null,
+    };
+    if (when === 'eod') {
+      task.kind = 'eod';
+      task.due = nextCutoff(now);
+      task.promise = 'Batched for 5:30pm';
+    } else if (when === 'tomorrow') {
+      task.due = tomorrowCutoff(now);
+      task.promise = 'Set for tomorrow';
+    } else {
+      task.due = endOfDay(now) - MIN;
+      task.promise = 'Set for today';
+    }
+    state.tasks.push(task);
+    save();
+    el.input.value = '';
+    el.role.value = '';
+    el.when.value = 'today';
+    newRows.set(task.id, now + NEW_ROW_MS);
+    render();
+    setTimeout(render, NEW_ROW_MS + 50);
+    const where = { today: 'Due today', eod: 'End of day', tomorrow: 'Coming up' }[when];
+    announce(`Added: ${title}. In ${where}.`);
+  }
+
+  function simulateCall() {
+    const now = Date.now();
+    const c = CANDIDATES[Math.floor(Math.random() * CANDIDATES.length)];
+    const role = roleById(c.role);
+    if (!role) return;
+    const task = {
+      id: uid(),
+      title: `Send assessment to ${role.manager}`,
+      role: role.id,
+      kind: 'task',
+      rejection: false,
+      candidate: c.name,
+      promise: `Write-up owed 24h after call with ${c.name}`,
+      due: now + DAY,
+      source: 'granola',
+      createdAt: now,
+      doneAt: null,
+    };
+    state.tasks.push(task);
+    save();
+    newRows.set(task.id, now + NEW_ROW_MS);
+    render();
+    setTimeout(render, NEW_ROW_MS + 50);
+    announce(`Call with ${c.name} ended. Added from Granola: Send assessment to ${role.manager}, due in 24 hours.`);
+  }
+
+  function resetDemo() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (err) { /* storage blocked: reseed in memory */ }
+    hideToast();
+    newRows.clear();
+    doneOpen = false;
+    state = seed(Date.now());
+    save();
+    render();
+    announce('Demo data reset.');
+  }
+
+  /* ---------- Start ---------- */
+
+  function init() {
+    el.date = document.getElementById('today-date');
+    el.summary = document.getElementById('summary');
+    el.groups = document.getElementById('groups');
+    el.form = document.getElementById('add-form');
+    el.input = document.getElementById('add-input');
+    el.role = document.getElementById('add-role');
+    el.when = document.getElementById('add-when');
+    el.toast = document.getElementById('toast');
+    el.toastText = document.getElementById('toast-text');
+    el.undo = document.getElementById('toast-undo');
+    el.announcer = document.getElementById('announcer');
+    el.footerNote = document.querySelector('.footer-note');
+    el.input.dataset.key = 'add-input';
+
+    const now = Date.now();
+    state = load();
+    if (!state) {
+      state = seed(now);
+      save();
+    }
+    prune(now);
+    if (!storageOK) showStorageNote();
+
+    for (const r of state.roles) {
+      const opt = document.createElement('option');
+      opt.value = r.id;
+      opt.textContent = `${r.name} (P${r.priority})`;
+      el.role.append(opt);
+    }
+
+    el.form.addEventListener('submit', addTask);
+    el.groups.addEventListener('change', (e) => {
+      const box = e.target.closest('.row-check');
+      if (!box) return;
+      if (box.checked) markDone(box.dataset.id);
+      else restore(box.dataset.id, 'Moved back');
+    });
+    el.undo.addEventListener('click', undo);
+    // Keep the toast up while someone is reaching for Undo.
+    el.toast.addEventListener('mouseenter', () => clearTimeout(toastTimer));
+    el.toast.addEventListener('mouseleave', startToastTimer);
+    el.toast.addEventListener('focusin', () => clearTimeout(toastTimer));
+    el.toast.addEventListener('focusout', startToastTimer);
+    document.addEventListener('keydown', (e) => {
+      const isUndo = (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z';
+      if (!isUndo || !lastDoneId) return;
+      if (e.target === el.input && el.input.value) return; // let the field undo its own typing
+      e.preventDefault();
+      undo();
+    });
+    document.getElementById('simulate').addEventListener('click', simulateCall);
+    document.getElementById('reset').addEventListener('click', resetDemo);
+
+    render();
+    setInterval(render, TICK_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+  }
+
+  init();
+})();
