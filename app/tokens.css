@@ -118,6 +118,13 @@
   --dur:      180ms;
   --toast-shift: 8px;
   --panel-shift: 4px; /* add panel slides down this far as it opens */
+  /* Tick (app): the check draws, the title strikes, a pause, then the row moves. */
+  --tick-draw:   200ms;
+  --tick-strike: 150ms;
+  --tick-pause:  150ms;
+  --tick-ease:   cubic-bezier(0.65, 0, 0.35, 1);
+  --strike-y:    55%;  /* app: strike line height within the title's line */
+  --check-r:     4px;  /* app: checkbox corner */
 
   /* Elevation (app) */
   --shadow-toast: 0 6px 24px rgb(14 14 14 / 0.18);

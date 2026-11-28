@@ -54,3 +54,11 @@ Goal: each row reads checkbox, task, time, with the promise as the most readable
 - Add panel opens in place of "Add task" as a borderless row with quiet selects, Add and ×. Assessments name the candidate ("Send assessment on Leo Marchetti", "for Tomás Reyes") and Simulate never duplicates one; seeds keep clear of the 5:30pm time left.
 - Caught in review: an outside review found the leading P column read as the sort key (a P3 at the top of Overdue looked like a mistake), and the stat strip repeated the group headings.
 - Caught in review: removing the outlines also removed the surfaces, so the list lost definition; group cards were restored without borders.
+
+### Prompt 1.4, final details
+
+Goal: ticking a task feels like closing a promise, the demo controls are visible on first load without looking like product features, and the header holds up at 320px.
+
+- Ticking draws the check into the box, strikes the title, then moves the row to "Achieved today" (renamed from Done today); unticking mid animation cancels it, and reduced motion makes it instant.
+- Simulate call ended and Reset demo data moved from the footer to a quiet strip above the wordmark, after the skip link in tab order; the footer went with them.
+- "Add task" never wraps; at 320px the date wraps instead.

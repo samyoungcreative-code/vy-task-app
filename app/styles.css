@@ -91,7 +91,8 @@ button, input, select { font: inherit; color: inherit; }
 
 /* ---------- Today head ---------- */
 
-main { padding-block: var(--s-8) var(--s-10); }
+/* Bottom room so the toast never covers the last row. */
+main { padding-block: var(--s-8) calc(var(--ctl) + var(--s-10) + var(--s-6)); }
 main:focus { outline: none; } /* skip-link target only */
 
 .today-head {
@@ -108,6 +109,7 @@ main:focus { outline: none; } /* skip-link target only */
   font-weight: var(--w-semibold);
   letter-spacing: var(--tr-head);
   line-height: var(--lh-tight);
+  min-width: 0;
 }
 
 .add-toggle {
@@ -121,6 +123,8 @@ main:focus { outline: none; } /* skip-link target only */
   background: var(--paper);
   color: var(--ink);
   font-weight: var(--w-medium);
+  white-space: nowrap;
+  flex: none; /* the date gives way first */
   cursor: pointer;
 }
 .add-toggle:hover { border-color: var(--ink); }
@@ -273,7 +277,7 @@ main:focus { outline: none; } /* skip-link target only */
 .group--overdue .group-title { color: var(--overdue); }
 
 /* Group card: a --paper surface on the --paper-2 page, no border.
-   Inside Done today's <details> it only shows when expanded. */
+   Inside Achieved today's <details> it only shows when expanded. */
 .rows,
 .all-clear {
   background: var(--paper);
@@ -311,15 +315,39 @@ main:focus { outline: none; } /* skip-link target only */
   display: flex;
   padding: var(--hit-pad);
   margin: calc(-1 * var(--hit-pad));
+  position: relative;
   cursor: pointer;
 }
+/* A real checkbox, drawn in CSS so its check can draw in.
+   Edge: --edge, 3.4:1. Checked: an ink fill with a paper check. */
 .row-check {
+  appearance: none;
   width: var(--check);
   height: var(--check);
   margin: 0;
-  accent-color: var(--ink);
+  border: var(--line) solid var(--edge);
+  border-radius: var(--check-r);
+  background: var(--paper);
   cursor: pointer;
 }
+.row-check:hover { border-color: var(--ink); }
+.row-check:checked { background: var(--ink); border-color: var(--ink); }
+.row-checkmark {
+  position: absolute;
+  inset: var(--hit-pad);
+  width: var(--check);
+  height: var(--check);
+  padding: var(--line);
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: var(--ctl-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  pointer-events: none;
+}
+.row-check:checked + .row-checkmark { stroke-dashoffset: 0; }
 
 .row-main {
   grid-column: 2;
@@ -330,7 +358,10 @@ main:focus { outline: none; } /* skip-link target only */
 .row-title {
   font-weight: var(--w-medium);
   cursor: pointer;
+  /* The strike is a background line so it can draw across; it has no width until the row closes. */
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 var(--strike-y) / 0 var(--line);
 }
+.row--closing .row-title { background-size: 100% var(--line); }
 
 /* P0, the only priority shown: hairline pill, ink text, never filled.
    Smallest step of the type scale. Its box is shorter than the title's line
@@ -404,7 +435,7 @@ main:focus { outline: none; } /* skip-link target only */
 /* Just added or restored: a brief surface change, no motion. */
 .row--new { background: var(--paper); }
 
-/* ---------- Done today ---------- */
+/* ---------- Achieved today ---------- */
 
 /* The summary is a .group-head, so type, weight and spacing match every
    other heading; only the chevron and the cursor differ. */
@@ -417,28 +448,25 @@ main:focus { outline: none; } /* skip-link target only */
 .done-chevron { transition: transform var(--dur) var(--ease); }
 .done[open] .done-chevron { transform: rotate(var(--turn)); }
 
-/* ---------- Footer ---------- */
+/* ---------- Demo strip ---------- */
 
-/* The footer's top hairline separates the demo controls from the product. */
-.footer { border-top: var(--line) solid var(--rule); }
-.footer-inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-4);
-  /* Bottom room so the toast never covers the footer buttons. */
-  padding-block: var(--s-5) calc(var(--ctl) + var(--s-10) + var(--s-6));
-  font-size: var(--fs-sm);
+/* Above the product, full width, quiet: smallest type, page grey, a hairline
+   below. No box and no colour, so it never reads as a product feature. */
+.demo-strip {
+  background: var(--paper-2);
+  border-bottom: var(--line) solid var(--rule);
+  font-size: var(--fs-xs);
   color: var(--mute);
 }
-
-.demo {
+.demo-strip-inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-4);
+  column-gap: var(--s-4);
+  padding-block: var(--s-1);
 }
+.demo-note { margin-left: auto; }
+.demo-strip .link-button { font-size: inherit; }
 .demo-label {
   font-family: var(--mono);
   font-size: var(--fs-xs);
@@ -503,6 +531,9 @@ main:focus { outline: none; } /* skip-link target only */
 @media (prefers-reduced-motion: no-preference) {
   .toast { transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
   .add-panel:not([hidden]) { animation: panel-in var(--dur) var(--ease-out); }
+  /* Tick: the check draws, then the strike follows. Unticking runs them back. */
+  .row-checkmark { transition: stroke-dashoffset var(--tick-draw) var(--tick-ease); }
+  .row--closing .row-title { transition: background-size var(--tick-strike) var(--tick-ease) var(--tick-draw); }
 }
 @media (prefers-reduced-motion: reduce) {
   .done-chevron { transition: none; }

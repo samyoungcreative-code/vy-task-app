@@ -16,6 +16,17 @@
 <body>
   <a class="skip-link" href="#main">Skip to today's list</a>
 
+  <aside class="demo-strip" aria-label="Demo controls">
+    <div class="column demo-strip-inner">
+      <p class="demo-label">Demo</p>
+      <div class="demo-actions">
+        <button class="link-button" type="button" id="simulate">Simulate call ended</button>
+        <button class="link-button" type="button" id="reset">Reset demo data</button>
+      </div>
+      <p class="demo-note">Demo data is invented. Everything is saved in this browser only.</p>
+    </div>
+  </aside>
+
   <header class="masthead">
     <div class="column masthead-inner">
       <p class="wordmark">kept.</p>
@@ -65,19 +76,6 @@
 
     <div id="groups"></div>
   </main>
-
-  <footer class="footer">
-    <div class="column footer-inner">
-      <section class="demo" aria-labelledby="demo-label">
-        <p class="demo-label" id="demo-label">Demo</p>
-        <div class="demo-actions">
-          <button class="link-button" type="button" id="simulate">Simulate call ended</button>
-          <button class="link-button" type="button" id="reset">Reset demo data</button>
-        </div>
-      </section>
-      <p class="footer-note">Demo data is invented. Everything is saved in this browser only.</p>
-    </div>
-  </footer>
 
   <div class="toast" id="toast" hidden>
     <p class="toast-text" id="toast-text"></p>

@@ -22,8 +22,8 @@ by which promise breaks first.
 - No hue. State is shown by contrast, weight and surface. The one exception is `--overdue`, used only for overdue and always next to a text label.
 - Show each fact once, at the highest level where it is true (group headers carry shared context, rows carry what differs).
 - Only P0 is shown, as a text tag after the title; priority otherwise only breaks ties in the sort. Time left is the primary signal.
-- The first screen is what Vy works through: date and list. Manual add is secondary, a row-style panel behind "Add task". Demo controls sit under "Demo" in the footer.
-- Counts live in the group headings, one mono style for all. Empty groups are hidden. No boxes around groups: rows are split by hairlines.
+- The first screen is what Vy works through: date and list. Manual add is secondary, a row-style panel behind "Add task". Demo controls live in a quiet top strip (aside "Demo controls"), outside main.
+- Counts live in the group headings, one mono style for all. Empty groups are hidden. Groups sit on borderless `--paper` cards; rows are split by hairlines.
 
 ## Accessibility
 - Real button, input, select and checkbox elements, each with a label.
@@ -31,7 +31,7 @@ by which promise breaks first.
 - Text contrast at least 4.5:1; control edges and icons at least 3:1 (`--rule` is for separators only, use `--edge` for controls).
 - Overdue and priority never rely on colour alone. Checkbox hit areas are at least 24px.
 - Changes are announced in the `aria-live="polite"` region. Respect `prefers-reduced-motion`.
-- `lang` set, one `h1`, header, main and footer landmarks.
+- `lang` set, one `h1`, header, main and the demo aside as landmarks. Motion durations are tokens.
 
 ## Content
 - Fake data only. Invent every name; no real people or companies.

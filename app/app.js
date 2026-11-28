@@ -107,6 +107,8 @@
   let state = null;
   let lastDoneId = null;
   let toastTimer = null;
+  /* Rows mid tick animation: id -> timer that moves the row to Achieved today. */
+  const closing = new Map();
   let doneOpen = false;
   const newRows = new Map(); // id -> expiry time
 
@@ -254,6 +256,8 @@
     if (untimed) classes.push('row--untimed');
     if (done) classes.push('row--done');
     if (newRows.has(task.id)) classes.push('row--new');
+    const closingNow = closing.has(task.id);
+    if (closingNow) classes.push('row--closing');
 
     // P0 is the only priority shown: a text tag straight after the title.
     const tagHTML = p0
@@ -288,7 +292,7 @@
     return `
       <li class="${classes.join(' ')}" data-id="${id}">
         <label class="row-hit"><input class="row-check" type="checkbox" id="cb-${id}" data-key="cb-${id}" data-id="${id}"
-               aria-describedby="${describedBy}"${done ? ' checked' : ''}></label>
+               aria-describedby="${describedBy}"${done || closingNow ? ' checked' : ''}><svg class="row-checkmark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5" pathLength="1"/></svg></label>
         <p class="row-main"><label class="row-title" for="cb-${id}">${esc(task.title)}</label>${tagHTML}</p>
         ${timeHTML}
         <p class="row-meta" id="meta-${id}">${metaHTML}</p>
@@ -320,16 +324,16 @@
       </section>`;
   }
 
-  /* Done today shares the heading style; its chevron shows it expands. */
+  /* Achieved today shares the heading style; its chevron shows it expands. */
   function doneHTML(tasks, now) {
     if (!tasks.length) return '';
     return `
-      <section class="group group--done" aria-label="Done today">
+      <section class="group group--done" aria-label="Achieved today">
         <details class="done" id="done-details"${doneOpen ? ' open' : ''}>
           <summary class="group-head done-summary" data-key="done-summary">
             <span class="group-title">
               ${icon('chevron', 'icon done-chevron')}
-              <span>Done today</span>
+              <span>Achieved today</span>
               ${countHTML(tasks.length)}
             </span>
           </summary>
@@ -396,7 +400,7 @@
   }
 
   /* One toast at a time. Only "Marked done" offers Undo; any other toast
-     replaces it, so the pending undo is dropped (Done today still restores). */
+     replaces it, so the pending undo is dropped (Achieved today still restores). */
   function showToast(text, { undo = false } = {}) {
     if (!undo) lastDoneId = null;
     el.toastText.textContent = text;
@@ -415,21 +419,50 @@
   }
 
   function showStorageNote() {
-    el.footerNote.textContent = 'Demo data is invented. Storage is blocked in this browser, so changes last until the tab closes.';
+    el.demoNote.textContent = 'Demo data is invented. Storage is blocked in this browser, so changes last until the tab closes.';
   }
 
   /* ---------- Actions ---------- */
 
-  function markDone(id) {
+  /* Reads a duration token (e.g. "200ms") so the JS timing matches the CSS. */
+  const msToken = (name) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Ticking closes the promise: the check draws, the title strikes, a pause,
+     then the row moves. With reduced motion it moves straight away. */
+  function tick(id) {
+    if (reducedMotion()) { markDone(id); return; }
+    const row = el.groups.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
+    if (row) row.classList.add('row--closing');
+    const wait = msToken('--tick-draw') + msToken('--tick-strike') + msToken('--tick-pause');
+    closing.set(id, setTimeout(() => {
+      closing.delete(id);
+      // Focus moves on only if it is still on this checkbox (or was lost to the page).
+      const a = document.activeElement;
+      const follow = !a || a === document.body || a.id === `cb-${id}`;
+      markDone(id, follow);
+    }, wait));
+  }
+
+  /* Unticking mid animation: nothing has changed yet, so just stop. */
+  function cancelTick(id) {
+    clearTimeout(closing.get(id));
+    closing.delete(id);
+    const row = el.groups.querySelector(`.row[data-id="${CSS.escape(id)}"]`);
+    if (row) row.classList.remove('row--closing');
+  }
+
+  function markDone(id, follow = true) {
     const task = taskById(id);
     if (!task) return;
-    const open = [...el.groups.querySelectorAll('.row:not(.row--done) .row-check')];
+    const open = [...el.groups.querySelectorAll('.row:not(.row--done) .row-check')]
+      .filter((c) => c.dataset.id === id || !closing.has(c.dataset.id));
     const i = open.findIndex((c) => c.dataset.id === id);
     const next = open[i + 1] || open[i - 1];
     task.doneAt = Date.now();
     save();
     lastDoneId = id;
-    render({ focusKey: next ? next.dataset.key : homeFocusKey() });
+    render(follow ? { focusKey: next ? next.dataset.key : homeFocusKey() } : {});
     showToast('Marked done', { undo: true });
     announce(`Marked done: ${task.title}. Undo is available for 6 seconds.`);
   }
@@ -555,6 +588,8 @@
     try { localStorage.removeItem(STORAGE_KEY); } catch (err) { /* storage blocked: reseed in memory */ }
     hideToast();
     newRows.clear();
+    for (const t of closing.values()) clearTimeout(t);
+    closing.clear();
     doneOpen = false;
     state = seed(Date.now());
     save();
@@ -576,7 +611,7 @@
     el.toastText = document.getElementById('toast-text');
     el.undo = document.getElementById('toast-undo');
     el.announcer = document.getElementById('announcer');
-    el.footerNote = document.querySelector('.footer-note');
+    el.demoNote = document.querySelector('.demo-note');
     el.addToggle = document.getElementById('add-toggle');
     el.addPanel = document.getElementById('add-panel');
     el.input.dataset.key = 'add-input';
@@ -608,8 +643,10 @@
     el.groups.addEventListener('change', (e) => {
       const box = e.target.closest('.row-check');
       if (!box) return;
-      if (box.checked) markDone(box.dataset.id);
-      else restore(box.dataset.id, 'Moved back');
+      const id = box.dataset.id;
+      if (box.checked) tick(id);
+      else if (closing.has(id)) cancelTick(id);
+      else restore(id, 'Moved back');
     });
     el.undo.addEventListener('click', undo);
 
