@@ -57,8 +57,9 @@
   --fs-xs:   12px;  /* mono meta: times, counts */
   --fs-sm:   13px;  /* meta line, labels */
   --fs-base: 14px;  /* rows, inputs */
-  --fs-md:   16px;  /* wordmark */
-  --fs-lg:   20px;  /* page title */
+  --fs-lg:   20px;  /* page title below 480px */
+  --fs-brand: 20px; /* app: the "kept." wordmark */
+  --fs-xl:   24px;  /* app: page title (the date), clearly above the wordmark */
 
   --lh-tight: 1.2;
   --lh-ui:    1.4;  /* portfolio --lh-body-ui */

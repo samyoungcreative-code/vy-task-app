@@ -67,13 +67,14 @@ button, input, select { font: inherit; color: inherit; }
 /* ---------- Masthead ---------- */
 
 /* Not a bar: the wordmark sits at the top of the content column on the
-   page background. The demo strip is the only full-width bar. */
-.masthead-inner { padding-top: var(--s-8); }
+   page background. The demo strip is the only full-width bar.
+   It shares the 16px text edge with the date, headings and card text. */
+.masthead-inner { padding: var(--s-8) var(--s-4) 0; }
 
 /* "kept." The full stop closes the word, like a promise kept:
    same weight, same colour, no icon. */
 .wordmark {
-  font-size: var(--fs-md);
+  font-size: var(--fs-brand);
   font-weight: var(--w-semibold);
   letter-spacing: var(--tr-wordmark);
   line-height: var(--lh-tight);
@@ -83,7 +84,8 @@ button, input, select { font: inherit; color: inherit; }
 /* ---------- Today head ---------- */
 
 /* Bottom room so the toast never covers the last row. */
-main { padding-block: var(--s-8) calc(var(--ctl) + var(--s-10) + var(--s-6)); }
+/* The wordmark and the date row read as one unit, so only a small gap. */
+main { padding-block: var(--s-3) calc(var(--ctl) + var(--s-10) + var(--s-6)); }
 main:focus { outline: none; } /* skip-link target only */
 
 .today-head {
@@ -92,15 +94,20 @@ main:focus { outline: none; } /* skip-link target only */
   justify-content: space-between;
   gap: var(--s-4);
   min-height: var(--ctl-sm);
-  margin-bottom: var(--s-6);
+  margin-bottom: var(--s-10); /* more than the gap between groups, so the masthead stands apart */
   padding-inline: var(--s-4);
 }
 .today-title {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-xl);
   font-weight: var(--w-semibold);
   letter-spacing: var(--tr-head);
   line-height: var(--lh-tight);
   min-width: 0;
+}
+/* Narrow screens: a step down so the date fits on two lines beside "Add task".
+   Media queries cannot read custom properties, so the breakpoint is written here. */
+@media (width < 480px) {
+  .today-title { font-size: var(--fs-lg); }
 }
 
 .add-toggle {
@@ -454,7 +461,7 @@ main:focus { outline: none; } /* skip-link target only */
   flex-wrap: wrap;
   align-items: center;
   column-gap: var(--s-4);
-  padding-block: var(--s-1);
+  padding: var(--s-1) var(--s-4); /* content on the same text edge as the list */
 }
 .demo-note { margin-left: auto; }
 .demo-strip .link-button { font-size: inherit; }
