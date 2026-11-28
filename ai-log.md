@@ -53,3 +53,4 @@ Goal: each row reads checkbox, task, time, with the promise as the most readable
 - No boxes: rows split by hairlines, demo controls under a rule and a "Demo" label, only Overdue keeps its icon. Checkboxes get a 44px hit area without taller rows.
 - Add panel opens in place of "Add task" as a borderless row with quiet selects, Add and ×. Assessments name the candidate ("Send assessment on Leo Marchetti", "for Tomás Reyes") and Simulate never duplicates one; seeds keep clear of the 5:30pm time left.
 - Caught in review: an outside review found the leading P column read as the sort key (a P3 at the top of Overdue looked like a mistake), and the stat strip repeated the group headings.
+- Caught in review: removing the outlines also removed the surfaces, so the list lost definition; group cards were restored without borders.

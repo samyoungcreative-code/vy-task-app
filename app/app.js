@@ -295,8 +295,10 @@
       </li>`;
   }
 
-  /* One heading style for every group: title, optional context, count in mono.
-     Screen readers hear e.g. "Overdue, 3 tasks". Empty groups are not rendered. */
+  /* One heading structure for every group: title and mono count on the left,
+     optional context right-aligned over the time column. Screen readers hear
+     e.g. "Overdue, 3 tasks" or "End of day, by 5:30pm, 3 tasks".
+     Empty groups are not rendered. */
   function countHTML(n) {
     return `<span class="group-count"><span class="visually-hidden">, </span>${n}<span class="visually-hidden"> ${plural(n, 'task', 'tasks')}</span></span>`;
   }
@@ -308,8 +310,7 @@
         <div class="group-head">
           <h2 class="group-title" id="h-${key}">
             ${iconName ? icon(iconName) : ''}
-            <span>${title}${context ? `<span class="group-context">, ${context}</span>` : ''}</span>
-            ${context ? '<span class="group-sep" aria-hidden="true">·</span>' : ''}
+            <span>${title}${context ? `<span class="visually-hidden">, ${context}</span>` : ''}</span>
             ${countHTML(tasks.length)}
           </h2>
           ${aside ? `<p class="group-aside" id="deadline-${key}">${aside}</p>` : ''}
@@ -342,10 +343,10 @@
     return `by 5:30pm${nextCutoff(now) >= endOfDay(now) ? ' tomorrow' : ''}`;
   }
 
-  /* Live time left to the cutoff, shown at the right of the End of day heading. */
+  /* "by 5:30pm · 5h left", live, right-aligned in the time column of the End of day heading. */
   function eodLeft(now) {
     const left = span(nextCutoff(now) - now);
-    return `<span aria-hidden="true">${left.n}${left.u} left</span><span class="visually-hidden">Due ${eodContext(now)}, ${spanWords(left)} left</span>`;
+    return `<span aria-hidden="true">${eodContext(now)} · ${left.n}${left.u} left</span><span class="visually-hidden">Due ${eodContext(now)}, ${spanWords(left)} left</span>`;
   }
 
   function render(opts = {}) {

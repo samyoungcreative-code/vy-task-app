@@ -101,7 +101,7 @@ main:focus { outline: none; } /* skip-link target only */
   gap: var(--s-4);
   min-height: var(--ctl-sm);
   margin-bottom: var(--s-6);
-  padding-inline: var(--s-2);
+  padding-inline: var(--s-4);
 }
 .today-title {
   font-size: var(--fs-lg);
@@ -133,7 +133,7 @@ main:focus { outline: none; } /* skip-link target only */
 .add-panel {
   margin-bottom: var(--s-6);
   background: var(--paper);
-  border-radius: var(--r-sm);
+  border-radius: var(--r);
 }
 .add-panel[hidden] { display: none; }
 
@@ -143,7 +143,7 @@ main:focus { outline: none; } /* skip-link target only */
   align-items: center;
   column-gap: var(--s-3);
   row-gap: var(--s-1);
-  padding: var(--s-3) var(--s-2);
+  padding: var(--s-3) var(--s-4);
 }
 
 .add-mark {
@@ -230,15 +230,17 @@ main:focus { outline: none; } /* skip-link target only */
 
 .group { margin-bottom: var(--s-8); }
 
-/* One heading style for every group: title, optional context, mono count. */
+/* One heading structure for every group: title and mono count on the left,
+   optional context on the right in line with the time column.
+   The heading sits above its card, padded to line up with the rows. */
 .group-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   column-gap: var(--s-4);
-  margin-bottom: var(--s-1);
-  padding: var(--s-1) var(--s-2);
+  margin-bottom: var(--s-2);
+  padding: var(--s-1) var(--s-4);
 }
 .group-title {
   display: flex;
@@ -248,8 +250,6 @@ main:focus { outline: none; } /* skip-link target only */
   font-weight: var(--w-semibold);
   letter-spacing: var(--tr-head);
 }
-.group-context { font-weight: var(--w-regular); color: var(--quiet); }
-.group-sep { color: var(--mute); font-weight: var(--w-regular); }
 .group-count {
   font-family: var(--mono);
   font-size: var(--fs-xs);
@@ -272,26 +272,34 @@ main:focus { outline: none; } /* skip-link target only */
 /* Overdue keeps the only heading icon; its text names the state. */
 .group--overdue .group-title { color: var(--overdue); }
 
+/* Group card: a --paper surface on the --paper-2 page, no border.
+   Inside Done today's <details> it only shows when expanded. */
+.rows,
 .all-clear {
-  padding: var(--s-4) var(--s-2);
+  background: var(--paper);
+  border-radius: var(--r);
+  overflow: hidden; /* rounds the hover fill on the first and last rows */
+}
+.all-clear {
+  padding: var(--s-4);
   color: var(--quiet);
 }
 
 /* ---------- Rows ---------- */
 
-/* No container: rows sit on the page, separated by hairlines.
+/* Rows inside the card, split by decorative hairlines.
    Line 1: checkbox, task (with a P0 tag if any), time.
-   Line 2: promise, role, source. */
+   Line 2: promise, role, source.
+   Side padding is wider than the checkbox hit padding, so the card never clips it. */
 .row {
   display: grid;
   grid-template-columns: var(--check) minmax(0, 1fr) var(--time-col);
   align-items: baseline;
   column-gap: var(--s-3);
   row-gap: var(--s-1);
-  padding: var(--s-3) var(--s-2);
-  border-radius: var(--r-sm);
+  padding: var(--s-3) var(--s-4);
 }
-.row + .row { border-top: var(--line) solid var(--rule); border-radius: 0; }
+.row + .row { border-top: var(--line) solid var(--rule); }
 .row:hover { background: var(--card); }
 
 /* The padded label gives the checkbox a 44px hit area; the negative margin
@@ -324,18 +332,28 @@ main:focus { outline: none; } /* skip-link target only */
   cursor: pointer;
 }
 
-/* P0, the only priority shown: hairline pill, ink text, never filled. */
+/* P0, the only priority shown: hairline pill, ink text, never filled.
+   Smallest step of the type scale. Its box is shorter than the title's line
+   box, so it never makes line 1 taller. Edge: --edge, 3.4:1 on the card. */
 .tag-p0 {
   display: inline-block;
+  vertical-align: var(--tag-align);
   margin-left: var(--s-2);
-  padding: 0 var(--s-2);
+  padding: var(--tag-pad-y) var(--s-2);
   border: var(--line) solid var(--edge);
   border-radius: var(--r-pill);
   font-family: var(--mono);
   font-size: var(--fs-xs);
-  line-height: var(--lh-ui);
+  line-height: var(--lh-none); /* fallback: a tight box that still looks centred */
   color: var(--ink);
   white-space: nowrap;
+}
+/* Where supported, trim the box to the caps so equal padding centres "P0" exactly. */
+@supports (text-box: trim-both cap alphabetic) {
+  .tag-p0 {
+    text-box: trim-both cap alphabetic;
+    padding-block: var(--tag-pad-trim);
+  }
 }
 
 .row-time {

@@ -103,6 +103,10 @@
   --hit:        44px;   /* app: checkbox hit area (WCAG 2.5.8 asks for 24px) */
   --hit-pad:    calc((var(--hit) - var(--check)) / 2);
   --r-pill:     999px;  /* app: fully rounded, the P0 tag */
+  --lh-none:      1;      /* app: P0 tag fallback line box */
+  --tag-pad-y:    2px;    /* app: P0 tag vertical padding without text-box trim */
+  --tag-pad-trim: 3px;   /* app: P0 tag vertical padding around trimmed caps */
+  --tag-align:    0.05em; /* app: lifts the tag off the baseline so its caps centre on the title's taller caps */
 
   /* Focus (app) */
   --focus-w:      2px;
