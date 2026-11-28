@@ -62,3 +62,11 @@ Goal: ticking a task feels like closing a promise, the demo controls are visible
 - Ticking draws the check into the box, strikes the title, then moves the row to "Achieved today" (renamed from Done today); unticking mid animation cancels it, and reduced motion makes it instant.
 - Simulate call ended and Reset demo data moved from the footer to a quiet strip above the wordmark, after the skip link in tab order; the footer went with them.
 - "Add task" never wraps; at 320px the date wraps instead.
+
+### Prompt 2, the presentation page
+
+Goal: a root page the reviewer opens first, reading like a case study from my portfolio, with the Loom and a summary in the hero.
+
+- index.html uses the portfolio's own stylesheet and General Sans, copied into /assets/ with the font paths fixed; no script.js (nothing on the page needs it) and nothing from the password gate.
+- Dark card hero with the title, tagline, outline, a Loom slot and "Open the app", then The problem, What I left out (a real table), The trade-off, Look and feel and Built with AI, using the portfolio's facts, section head, turn band, fact cards and call card.
+- A small assets/page.css adds only what the portfolio has no component for: the Loom frame, the table, card lists and a visible focus ring on the light pill in the dark hero.

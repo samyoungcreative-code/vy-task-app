@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kept: a task app for Vy, Sam Young</title>
+  <meta name="description" content="Kept: one list of the promises Vy has made to candidates, in the order they break. A Product Designer take-home by Sam Young." />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="assets/fonts/GeneralSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/GeneralSans-Semibold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css" />
+  <link rel="stylesheet" href="assets/page.css" />
+</head>
+<body class="case-page cs-v2">
+  <a class="skip-link" href="#project">Skip to content</a>
+
+  <header class="hero-stage">
+    <div class="wrap">
+      <div class="hero-panel hero-panel--media">
+        <div class="hero-left hero-card">
+          <h1 class="hero-headline">Kept: a task app for Vy</h1>
+          <p class="hero-lede">Promises to candidates, in the order they break.</p>
+          <!-- TODO: check the three example promises in the outline. -->
+          <p class="hero-outline">Vy is the only in-house recruiter at Healthtech-1. Her work is promises: a reply by Friday, a decision after the final round, a write-up for the hiring manager. They live across four tools, and some slip. Kept puts them in one list for today, ordered by which promise breaks first, and closes each one with a tick.</p>
+          <a class="pill on-dark" href="app/">
+            <span>Open the app</span>
+            <svg class="ar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="hero-loom">
+          <!-- TODO: replace LOOM_URL with the Loom embed link, for example https://www.loom.com/embed/VIDEO_ID -->
+          <iframe src="LOOM_URL" title="Loom walkthrough of Kept" allow="fullscreen; picture-in-picture"></iframe>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap skip-target" id="project" tabindex="-1">
+    <dl class="facts-v2">
+      <div class="fact-v2"><dt>For</dt><dd>Vy, recruiter</dd></div>
+      <div class="fact-v2"><dt>Brief</dt><dd>Product Designer take-home</dd></div>
+      <div class="fact-v2"><dt>Time</dt><dd>About 4 hours, 2 sessions</dd></div>
+      <div class="fact-v2"><dt>Built with</dt><dd>HTML, CSS, JS and Claude Code</dd></div>
+    </dl>
+
+    <section aria-labelledby="problem-h">
+      <div class="case-sect-head">
+        <span class="label">The problem</span>
+        <h2 id="problem-h">Two things she's measured on.</h2>
+        <p class="sect-lede">Vy measures herself on two things: every candidate hears back when she promised, and every decision can be explained to the hiring manager.</p>
+      </div>
+      <dl class="leader-facts">
+        <div><dt>First</dt><dd>Dropped commitments. Every promise to a candidate becomes a task with its deadline, and the list is ordered by which breaks first.</dd></div>
+        <div><dt>Second</dt><dd>Post-call feedback. When a call ends, the write-up the hiring manager is owed arrives as a task, naming the candidate.</dd></div>
+        <div><dt>Constraint</dt><dd>Kept saves to the browser, so candidate data stays on her work laptop, as her constraints require.</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="out-h">
+      <div class="case-sect-head">
+        <span class="label">Scope</span>
+        <h2 id="out-h">What I left out.</h2>
+        <p class="sect-lede">Each of these came up. None of them helps her keep today's promises, so each waits.</p>
+      </div>
+      <table class="cut-table">
+        <thead>
+          <tr><th scope="col">Left out</th><th scope="col">Why</th></tr>
+        </thead>
+        <tbody>
+          <!-- TODO: check the reasons for the first five rows; they are drafted, not from your notes. -->
+          <tr><th scope="row">WhatsApp tracking</th><td>Chats live on her phone, which can't hold candidate data, and a fake integration would prove nothing.</td></tr>
+          <tr><th scope="row">Interview scheduling</th><td>Her existing tools already book interviews. Kept tracks what she owes once they're booked.</td></tr>
+          <tr><th scope="row">LinkedIn retyping</th><td>Real friction, but it's data entry, not a promise about to break.</td></tr>
+          <tr><th scope="row">A notes hub</th><td>Call notes already live in Granola. Kept carries the follow-up, not the notes.</td></tr>
+          <tr><th scope="row">A strong-yes flag</th><td>Useful to hiring managers, but it doesn't change what she owes a candidate today.</td></tr>
+          <tr><th scope="row">A phone view</th><td>Her phone can't hold candidate data, and every task names a candidate. It would need a mode without names.</td></tr>
+          <tr><th scope="row">Calendar sync and nudges</th><td>Calendar pop-ups are the only reminder she acts on, so a daily nudge to open Kept is the next step. For now it's a pinned tab.</td></tr>
+          <!-- TODO: check this reason. -->
+          <tr><th scope="row">Generic task features</th><td>Tags, projects, editing and subtasks make a to-do app. None of them helps her keep a promise.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section aria-labelledby="trade-h">
+      <div class="turn-band">
+        <span class="label">The trade-off</span>
+        <h2 class="turn-display" id="trade-h">Generated tasks, not typed ones.</h2>
+        <div class="turn-foot">
+          <p class="turn-support">Her tasks already live in four tools. Typing them into a fifth makes things worse.</p>
+        </div>
+      </div>
+      <dl class="leader-facts is-two">
+        <div><dt>Generated</dt><dd>Most tasks arrive from her tools, mocked here as Ashby and Granola, each with the promise behind it.</dd></div>
+        <div><dt>Manual</dt><dd>Add stays for quick capture, which is why "Add task" is a secondary action.</dd></div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="look-h">
+      <div class="case-sect-head">
+        <span class="label">Look and feel</span>
+        <h2 id="look-h">Calm, dense, no hue.</h2>
+      </div>
+      <div class="calls-grid is-one">
+        <article class="call-card">
+          <h3>Portfolio foundations, product composition.</h3>
+          <ul class="card-list">
+            <li>It shares General Sans, JetBrains Mono, the radius scale and the neutral surfaces with my portfolio, but it's composed as a calm, dense product UI.</li>
+            <li>No hue. State shows through contrast, weight and surface. One accent, for overdue only, always next to a text label.</li>
+            <li>Only P0 is flagged. Otherwise priority just breaks ties, and time left leads.</li>
+            <li>Ticking draws the check and strikes the title, and finished tasks collect under "Achieved today".</li>
+            <!-- TODO: check the line on the name. -->
+            <li>The name is Kept, as in a promise kept. The wordmark "kept." ends on a full stop, the way a promise closes.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-labelledby="ai-h">
+      <div class="case-sect-head">
+        <span class="label">Built with AI</span>
+        <h2 id="ai-h">How I worked.</h2>
+        <p class="sect-lede">About 4 hours across 2 sessions.</p>
+      </div>
+      <dl class="leader-facts">
+        <div><dt>Think</dt><dd>I worked out the problem, the scope and the trade-offs in Claude before building anything.</dd></div>
+        <div><dt>Build</dt><dd>Claude Code built from structured prompts: the goal, the changes, the constraints and what done looks like.</dd></div>
+        <div><dt>Review</dt><dd>I checked each report against the plan, then wrote the next prompt from what I found.</dd></div>
+      </dl>
+      <div class="calls-grid is-one">
+        <article class="call-card">
+          <h3>What it got wrong.</h3>
+          <ul class="card-list">
+            <li><b>Stray dots.</b> A wrapped meta line started with a separator dot. Separators moved into CSS, where a wrapped line never shows one.</li>
+            <li><b>Said twice.</b> Rows repeated what their group heading already said, and priority was shown two ways. Each fact now appears once.</li>
+            <li><b>Undo out of reach.</b> Undo lived only in a 6 second toast, hard to reach by keyboard. Unticking in Achieved today now restores a task too.</li>
+            <li><b>A hidden target.</b> The skip link pointed at an input that had moved behind the add panel. It now goes to the list.</li>
+            <li><b>A false sort key.</b> A leading priority column read as the sort order, so a P3 at the top of Overdue looked like a bug. Only P0 is shown now.</li>
+            <li><b>Lost surfaces.</b> Removing the outlines also removed the cards, and the list lost definition. The cards came back without borders.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section aria-label="Open the app">
+      <a class="next-up" href="app/">
+        <div>
+          <span class="label">Try it</span>
+          <p class="next-up-title"><strong>Open the app.</strong><span>Demo data, saved in your browser</span></p>
+        </div>
+        <span class="next-up-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>© 2026 Sam Young</p>
+      <a href="app/">Kept</a>
+    </div>
+  </footer>
+</body>
+</html>

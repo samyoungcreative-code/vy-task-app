@@ -6,7 +6,7 @@ by which promise breaks first.
 
 ## Layout
 - `/app/` is the app: `index.html`, `tokens.css`, `styles.css`, `app.js`, `fonts/`.
-- `/` will be the presentation page (not built yet).
+- `/index.html` is the presentation page, on the portfolio's `assets/style.css` plus `assets/page.css`. It never shares a stylesheet with `/app/`.
 - Cloudflare Pages deploys from `main`. Sam pushes from GitHub Desktop: commit, never push.
 - `CLAUDE.md` and `ai-log.md` are kept files. Never delete them. Never edit the Sessions table in `ai-log.md`.
 

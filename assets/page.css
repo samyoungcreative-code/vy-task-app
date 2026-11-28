@@ -1,0 +1,99 @@
+/* Presentation page additions, on top of the portfolio's style.css (copied unchanged
+   apart from its font paths). Only what this page needs and the portfolio has no
+   component for. Every value uses a portfolio token. The app in /app/ never loads this. */
+
+/* Hero: the Loom takes the second column, where the case studies put the menu card. */
+.hero-loom {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-screen);
+  overflow: hidden;
+  background: var(--ink-2);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06);
+}
+.hero-loom iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+@media (min-width: 901px) {
+  .hero-panel--media .hero-loom { grid-column: 2; grid-row: 1; }
+}
+
+.hero-outline {
+  max-width: 46ch;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  letter-spacing: var(--tr-body);
+  color: var(--on-dark);
+}
+
+/* The global ring is currentColor; the light pill's text is ink, which vanishes on the dark panel. */
+.hero-card .pill:focus-visible { outline-color: var(--on-dark); border-radius: 999px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pill, .pill svg { transition: none; }
+  .pill:hover svg { transform: none; }
+}
+
+/* What I left out: a real table, set in the box language (one fill card, rows split by space). */
+.cut-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 var(--gapv2);
+  margin-top: calc(var(--gapv2) * -1);
+  text-align: left;
+}
+.cut-table th,
+.cut-table td {
+  vertical-align: top;
+  padding: clamp(16px, 2vw, 22px) clamp(20px, 2.6vw, 32px);
+  background: var(--card);
+}
+.cut-table thead th {
+  padding-block: 0;
+  background: none;
+  font-family: var(--mono);
+  font-size: var(--t-mono);
+  line-height: var(--lh-label);
+  letter-spacing: var(--tr-label);
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.cut-table tbody th {
+  width: 32%;
+  border-radius: var(--r-lg) 0 0 var(--r-lg);
+  font-weight: 600;
+  font-size: var(--t-smallh);
+  line-height: var(--lh-smallh);
+  letter-spacing: var(--tr-smallh);
+}
+.cut-table tbody td {
+  border-radius: 0 var(--r-lg) var(--r-lg) 0;
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  text-wrap: pretty;
+}
+@media (max-width: 760px) {
+  .cut-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cut-table, .cut-table tbody, .cut-table tr, .cut-table th, .cut-table td { display: block; width: auto; }
+  .cut-table { border-spacing: 0; margin-top: 0; }
+  .cut-table tr { margin-top: var(--gapv2); border-radius: var(--r-lg); overflow: hidden; background: var(--card); }
+  .cut-table tbody th { width: auto; border-radius: 0; padding-bottom: 4px; }
+  .cut-table tbody td { border-radius: 0; padding-top: 0; }
+}
+
+/* Lists inside a single card (Look and feel, the misses). */
+.card-list { display: grid; gap: 12px; }
+.card-list li {
+  font-size: var(--t-body);
+  line-height: var(--lh-body);
+  letter-spacing: var(--tr-body);
+  color: var(--ink);
+  max-width: 64ch;
+  text-wrap: pretty;
+}
+.card-list b { font-weight: 600; }
+.cs-v2 .calls-grid.is-one .call-card { grid-column: 1 / -1; }
+.leader-facts + .calls-grid,
+.turn-band + .leader-facts { margin-top: var(--gapv2); }
