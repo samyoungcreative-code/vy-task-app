@@ -78,3 +78,4 @@ Goal: a lighter, more visual page that shows how tasks reach Kept and how I dire
 - New "How tasks arrive" section: a real table laid out as Event, Rule and Task columns joined by arrows, for the four Ashby and Granola rules.
 - Screenshots of the full app and an annotated row with four numbered callouts and a matching list; app colour swatches with contrast ratios and type specimens, copied from app/tokens.css.
 - Built with AI is now a five-step loop and a "What it got wrong, how I caught it" table; every section cut to three sentences or fewer, the drafted reasons replaced, and the phone hero's spare top padding removed.
+- Caught in review: an earlier report gave the dividers as 1.31:1; measured, they're 1.43:1.

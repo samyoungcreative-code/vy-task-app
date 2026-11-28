@@ -32,16 +32,16 @@
   --ink:          #0e0e0e;
   --ink-2:        #1a1a1a;
   --mute:         #6f6f6c;   /* 5.0:1 on paper, 4.6:1 on paper-2: text safe */
-  --rule:         #d8d8d3;   /* separators only, not control edges */
+  --rule:         #d8d8d3;   /* 1.43:1 on paper: separators only, not control edges */
 
-  /* Quiet text (app): between ink and mute, 7.2:1 on paper.
+  /* Quiet text (app): between ink and mute, 7.25:1 on paper.
      Row line 2 uses it so the source (--mute) stays the lowest contrast. */
   --quiet:        #575754;
   --dark:         #0e0e0e;
   --on-dark:      #f1f1ef;
   --on-dark-mute: #9a9a96;
 
-  /* Control edges (app): 3.4:1 on paper, 3.2:1 on paper-2 */
+  /* Control edges (app): 3.47:1 on paper, 3.2:1 on paper-2 */
   --edge:         #8a8a86;
 
   /* The only hue (app). Overdue only, always with a text label.
